@@ -1,62 +1,36 @@
 # LearnLift
 
-**LearnLift** is an AI-powered learning platform designed to support middle school students—especially from underrepresented communities—in improving their writing skills. It provides real-time, encouraging feedback using OpenAI's GPT model and tracks student progress in a clean, accessible interface.
+Writing feedback for middle schoolers that sounds like a good teacher, not a red pen.
 
----
+A student pastes in a paragraph, picks their grade (5th through 9th), and gets back feedback pitched at their level: constructive, and encouraging enough that they'll actually try again. I built it because I teach, and the gap between "turn in an essay" and "get useful feedback on it" is usually about two weeks long.
 
-## Live Demo
+**Live:** [learnlift.vercel.app](https://learnlift.vercel.app)
 
-🔗 Frontend: [learnlift.vercel.app](https://learnlift.vercel.app)
+## How it works
 
----
-
-## Features
-
-- Submit student writing for instant, personalized AI feedback
-- Select grade level to tailor feedback appropriately (5th–9th)
-- Responsive, accessible UI built with Tailwind CSS
-- Backend securely calls OpenAI API using environment variables
-- Deployed with Vercel (frontend) and Render (backend)
-
----
-
-## Tech Stack
-
-| Layer            | Technology                         |
-| ---------------- | ---------------------------------- |
-| Frontend         | Next.js (App Router), Tailwind CSS |
-| Backend          | FastAPI (Python), OpenAI SDK       |
-| API Hosting      | Render                             |
-| Frontend Hosting | Vercel                             |
-| Infra Tools      | GitHub Actions (CI/CD coming soon) |
-
----
-
-## Example Prompt
-
-```json
-{
-  "text": "I like math it fun and I do good in it...",
-  "grade_level": "6th"
-}
+```
+Next.js form  ──POST /api/feedback──►  FastAPI  ──►  OpenAI chat completion
+ (Vercel)       { text, grade_level }  (Render)       grade-aware coaching prompt
 ```
 
-Returns structured, encouraging feedback appropriate to reading level and tone.
+- **Frontend** (`frontend/`): Next.js 15 App Router, React 19, TypeScript, Tailwind CSS 4, Framer Motion for the feedback reveal. One page, one form: write, choose grade, get feedback.
+- **Backend** (`backend/`): FastAPI with a single `POST /api/feedback` route. Request bodies are validated with Pydantic, the OpenAI key stays server-side, and CORS only allows the production frontend.
 
----
+The prompt casts the model as a supportive writing coach for the student's specific grade, so the same paragraph gets different expectations from a 5th grader than from a 9th grader.
 
-## Local Development
+## Run it locally
 
-### Backend
+**Backend**
 
 ```bash
 cd backend
 python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
-uvicorn app.main:app --reload --env-file .env
+echo "OPENAI_API_KEY=sk-..." > .env
+uvicorn app.main:app --reload
 ```
 
-### Frontend
+**Frontend**
 
 ```bash
 cd frontend
@@ -64,30 +38,25 @@ npm install
 npm run dev
 ```
 
----
+Heads up: the form currently posts to the deployed Render URL and the backend's CORS only allows the Vercel domain. For a fully local loop, point `FeedbackForm.tsx` at `http://localhost:8000` and add `http://localhost:3000` to `allow_origins` in `backend/app/main.py`.
 
-## Deployment
+## Deploy
 
-### Frontend (Vercel)
+- **Frontend:** Vercel, auto-deploys from `frontend/`
+- **Backend:** Render web service, start command `uvicorn app.main:app --host 0.0.0.0 --port 10000`, with `OPENAI_API_KEY` set as an environment variable
 
-- Auto-deployed from `/frontend` via GitHub
+## What's next
 
-### Backend (Render)
+- Move the API URL into `NEXT_PUBLIC_API_URL` so local and prod don't need code edits
+- Enforce the 1,000-character limit server-side, not just in the counter
+- Return structured feedback (strengths, one thing to fix, a next step) instead of free text
+- Save drafts so a student can see their writing improve across revisions
+- Rate limiting before it goes in front of a whole class
 
-- Deployed as Python Web Service
-- Start Command: `uvicorn app.main:app --host 0.0.0.0 --port 10000`
-- `.env` variable: `OPENAI_API_KEY`
+## Tech
 
----
-
-## Author
-
-**Jeff Graham**
-Cloud Developer · Educator · Builder
-[jeffgraham.codes](https://www.jeffgraham.codes)
-[LinkedIn](https://linkedin.com/in/jeffgrahamcodes)
-[Portfolio](https://www.jeffgraham.codes/#projects)
+Next.js 15 · React 19 · TypeScript · Tailwind CSS 4 · Framer Motion · FastAPI · Pydantic · OpenAI API · Vercel · Render
 
 ---
 
-> Built to uplift learners—and showcase modern full-stack skills.
+Built by [Jeff Graham](https://github.com/jeffgrahamcodes). I teach 9th grade CS in DC, and this started as a tool I wanted for my own students.
