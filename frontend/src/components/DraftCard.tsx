@@ -32,7 +32,7 @@ export default function DraftCard({
         </button>
       </div>
       <div>
-        <h3 className="mb-2 font-bold">{copy.yourWriting}</h3>
+        <h3 className="mb-2 text-[20px] leading-[1.35] font-bold">{copy.yourWriting}</h3>
         {before ? (
           <DraftChanges before={before.text} after={draft.text} beforeNumber={before.number} />
         ) : (

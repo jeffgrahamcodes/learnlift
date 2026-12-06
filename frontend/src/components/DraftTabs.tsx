@@ -8,6 +8,13 @@ import WritingPanel from '@/components/WritingPanel';
 import { copy } from '@/lib/copy';
 import { deleteDraft, isBoxOpen, startRevision, type Draft, type Piece } from '@/lib/storage';
 
+declare global {
+  // In the HTML standard and Chrome, but not yet in TypeScript's DOM types
+  interface FocusOptions {
+    focusVisible?: boolean;
+  }
+}
+
 const WRITING = 'writing';
 
 type FocusTarget =
@@ -126,6 +133,12 @@ export default function DraftTabs({
                   key={value}
                   value={value}
                   className="tab"
+                  // Radix focuses the tab from script on mousedown. Before anything on the
+                  // page has had focus, Chrome treats that like keyboard focus and draws the
+                  // ring, so a first click would ring the tab. Focus it as a mouse click first.
+                  onMouseDown={(e) => {
+                    if (e.button === 0 && !e.ctrlKey) e.currentTarget.focus({ focusVisible: false });
+                  }}
                   ref={(el) => {
                     if (el) triggers.current.set(value, el);
                     else triggers.current.delete(value);

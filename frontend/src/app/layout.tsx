@@ -39,7 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <SiteNav />
           </div>
         </header>
-        <main className="wrap pt-10 pb-2">
+        <main className="wrap">
           <StorageNotice />
           {children}
         </main>

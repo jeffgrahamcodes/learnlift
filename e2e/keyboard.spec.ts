@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { PARAGRAPH, box, expect, getFeedbackButton, test } from './fixtures';
+import { PARAGRAPH, box, expect, firstDraft, getFeedbackButton, test } from './fixtures';
 
 async function expectFocusVisible(page: Page) {
   const focus = await page.evaluate(() => {
@@ -80,4 +80,17 @@ test('10. the whole loop works with the keyboard alone, with focus always visibl
   await expect(tabs.first()).toContainText('Draft 2');
   await expect(tabs.first()).toBeFocused();
   await expectFocusVisible(page);
+});
+
+test('clicking a draft tab right after the page opens draws no focus ring', async ({ page }) => {
+  // Radix focuses the tab from script on mousedown, which Chrome would ring when nothing on
+  // the page has had focus yet
+  await firstDraft(page, PARAGRAPH);
+  await page.getByRole('button', { name: 'Start Draft 2' }).click();
+  await page.reload();
+  const draft1 = page.getByRole('tab', { name: /Draft 1/ });
+  await draft1.click();
+  await expect(draft1).toHaveAttribute('aria-selected', 'true');
+  await expect(draft1).toBeFocused();
+  expect(await draft1.evaluate((el) => el.matches(':focus-visible'))).toBe(false);
 });

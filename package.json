@@ -9,9 +9,9 @@
     "dev:api": "uv run --directory backend uvicorn app.main:app --reload --port 8000",
     "dev:web": "npm run dev -w frontend",
     "test": "npm run test:unit && npm run test:api && npm run test:e2e",
-    "test:unit": "npm test -w frontend",
+    "test:unit": "npm test -w frontend -- --allowOnly=false",
     "test:api": "uv run --directory backend pytest",
-    "test:e2e": "playwright test -c e2e",
+    "test:e2e": "playwright test -c e2e --forbid-only",
     "lint": "npm run lint -w frontend && uv run --directory backend ruff check .",
     "test:ai": "uv run --directory backend python -m tests.samples.run"
   },

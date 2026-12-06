@@ -78,7 +78,13 @@
   --font-sans: var(--font-body), system-ui, sans-serif;
   --font-coach: var(--font-coach-hand), var(--font-body), sans-serif;
   --font-mono: var(--font-counter), ui-monospace, monospace;
+
+  /* 16px text keeps the body's 1.6 line height, like the mockup */
+  --text-base--line-height: 1.6;
 }
+
+/* `@theme inline` builds the values above into Tailwind's utilities but doesn't define
+   them as CSS variables, so plain CSS below names next/font's variables directly. */
 
 @layer base {
   html {
@@ -88,7 +94,7 @@
   body {
     background: var(--paper);
     color: var(--ink);
-    font-family: var(--font-sans);
+    font-family: var(--font-body), system-ui, sans-serif;
     font-size: 18px;
     line-height: 1.6;
   }
@@ -140,7 +146,9 @@
     align-items: center;
     justify-content: center;
     min-height: 44px;
-    padding: 8px 22px;
+    /* 2px less than the mockup's 8px 22px, to make room for the border the aria-disabled
+       state shows, so the button is the mockup's size */
+    padding: 6px 20px;
     border: 2px solid transparent;
     border-radius: 8px;
     font: inherit;
@@ -204,7 +212,7 @@
     border-radius: 4px;
     background: var(--band);
     color: var(--on-hl);
-    font-family: var(--font-coach);
+    font-family: var(--font-coach-hand), var(--font-body), sans-serif;
     font-weight: 600;
     font-size: 22px;
     line-height: 1.35;
@@ -220,6 +228,7 @@
 
   /* Changes between drafts (P4) */
   .writing-text {
+    max-width: 68ch;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -329,10 +338,14 @@
   }
 }
 
-@media (max-width: 720px) {
-  .wrap { padding: 0 16px; }
-  .panel { padding: 20px 16px; }
-  .tab { padding: 8px 14px; }
+/* In the components layer, so utilities (the home list's py-1) and the selected tab's
+   padding-top still win, as they do in the mockup */
+@layer components {
+  @media (max-width: 720px) {
+    .wrap { padding: 0 16px; }
+    .panel { padding: 20px 16px; }
+    .tab { padding: 8px 14px; }
+  }
 }
 
 /* Home: one panel, a row per piece */

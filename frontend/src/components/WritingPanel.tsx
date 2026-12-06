@@ -165,56 +165,58 @@ export default function WritingPanel({
         </p>
       </div>
 
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <fieldset>
-          <legend className="mb-1 p-0 font-bold">{copy.yourGrade}</legend>
-          <div className="flex flex-wrap gap-x-6 gap-y-1">
-            {GRADES.map((g) => (
-              <label key={g} className="inline-flex min-h-11 cursor-pointer items-center gap-2.5">
-                <input
-                  type="radio"
-                  name={`${ids}-grade`}
-                  value={g}
-                  checked={grade === g}
-                  onChange={() => pickGrade(g)}
-                  className="m-0 h-[22px] w-[22px] accent-primary"
-                />
-                {gradeName(g)}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <button
-          type="button"
-          className="btn btn-primary"
-          aria-disabled={blocked}
-          aria-describedby={reason && !waiting ? hintId : undefined}
-          onClick={send}
-        >
-          {waiting ? copy.gettingFeedback : copy.getFeedback}
-        </button>
-      </div>
+      <div>
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <fieldset>
+            <legend className="mb-1 p-0 font-bold">{copy.yourGrade}</legend>
+            <div className="flex flex-wrap gap-x-6 gap-y-1">
+              {GRADES.map((g) => (
+                <label key={g} className="inline-flex min-h-11 cursor-pointer items-center gap-2.5">
+                  <input
+                    type="radio"
+                    name={`${ids}-grade`}
+                    value={g}
+                    checked={grade === g}
+                    onChange={() => pickGrade(g)}
+                    className="m-0 h-[22px] w-[22px] accent-primary"
+                  />
+                  {gradeName(g)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <button
+            type="button"
+            className="btn btn-primary"
+            aria-disabled={blocked}
+            aria-describedby={reason && !waiting ? hintId : undefined}
+            onClick={send}
+          >
+            {waiting ? copy.gettingFeedback : copy.getFeedback}
+          </button>
+        </div>
 
-      {reason && !waiting && (
-        <p id={hintId} className="text-base text-quiet" data-testid="send-hint">
-          {reason}
-        </p>
-      )}
-
-      <div role="status" className="min-h-[1.6em] text-quiet" data-testid="status">
-        {waiting && (
-          <>
-            <p>
-              <span className="dots" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </span>
-              {copy.waiting}
-            </p>
-            {slow && <p>{copy.waitingLong}</p>}
-          </>
+        {reason && !waiting && (
+          <p id={hintId} className="mt-4 text-base text-quiet" data-testid="send-hint">
+            {reason}
+          </p>
         )}
+
+        <div role="status" className="mt-2 min-h-[1.6em] text-quiet" data-testid="status">
+          {waiting && (
+            <>
+              <p>
+                <span className="dots" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                {copy.waiting}
+              </p>
+              {slow && <p>{copy.waitingLong}</p>}
+            </>
+          )}
+        </div>
       </div>
 
       {message && <OutcomeMessage ref={messageRef} code={message} />}

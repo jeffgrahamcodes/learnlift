@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import { copy } from '../frontend/src/lib/copy';
 import { PARAGRAPH, box, expect, firstDraft, getFeedbackButton, pickGrade, test } from './fixtures';
 
@@ -72,4 +73,18 @@ test.describe('reduced motion', () => {
     release();
     await expect(page.getByTestId('feedback')).toBeVisible();
   });
+});
+
+test('text is in the brand fonts: Atkinson Hyperlegible Next, Shantell Sans for the coach, the mono counter', async ({
+  page,
+}) => {
+  await firstDraft(page, PARAGRAPH);
+  const firstFamily = (locator: Locator) =>
+    locator.evaluate((el) => getComputedStyle(el).fontFamily.split(',')[0].replace(/['"]/g, '').trim());
+  await expect.poll(() => firstFamily(page.locator('body'))).toBe('Atkinson Hyperlegible Next');
+  await expect.poll(() => firstFamily(page.locator('.part-label').first())).toBe('Shantell Sans');
+  await page.getByRole('button', { name: 'Start Draft 2' }).click();
+  await expect.poll(() => firstFamily(page.getByTestId('counter'))).toBe('Atkinson Hyperlegible Mono');
+  // 16px text keeps the body's 1.6 line height
+  expect(await page.getByTestId('counter').evaluate((el) => getComputedStyle(el).lineHeight)).toBe('25.6px');
 });
