@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearnLift mockup A: Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400&family=Atkinson+Hyperlegible+Next:wght@400;700;800&family=Shantell+Sans:wght@500;600&display=swap">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Home: one panel per piece */
+  .home-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .piece {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 0 16px;
+  }
+  .piece h2 a { color: var(--ink); }
+  .piece .meta { color: var(--quiet); margin-top: 4px; }
+  .piece .btn-text { grid-column: 2; grid-row: 1 / span 2; margin-top: -6px; }
+
+  /* Piece: writing panel, then drafts newest first */
+  .title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+    margin-bottom: 32px;
+  }
+  .writing-panel > * + * { margin-top: 16px; }
+  .writing-panel .prev-fix p:last-child { margin-top: 2px; }
+  .writing-panel .counter { margin-top: 8px; }
+  .writing-panel .hint { margin-top: 2px; }
+  .writing-panel .grade { margin-top: 20px; }
+  .writing-panel .btn-primary { margin-top: 20px; }
+  .writing-panel > .status-line { margin-top: 8px; }
+
+  .draft-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 16px;
+  }
+  .draft-head h2 { font-size: 22px; }
+  .draft-body { margin-top: 16px; }
+  .draft-body .field-label { margin-bottom: 4px; }
+  .draft-body .feedback { margin-top: 28px; }
+  .draft-body .btn-primary { margin-top: 28px; }
+
+  details.panel { padding-top: 14px; padding-bottom: 14px; }
+  details.panel summary h2 { font-size: 22px; }
+  details.panel[open] { padding-bottom: 24px; }
+</style>
+</head>
+<body>
+
+<header class="board-intro">
+  <h1>Mockup A: Stack</h1>
+  <p>The spec's wireframes as written. On the home page each piece is its own panel. On a piece, the writing panel is on top and the drafts follow, newest first, with older drafts folded away. Use this one as the baseline for comparing B and C.</p>
+  <ul class="board-diff"><li>Changes from the spec: none.</li></ul>
+</header>
+
+<!-- ================= Screen 1: Your writing (home) ================= -->
+<section class="frame" aria-label="Screen 1: home with pieces">
+  <div class="frame-bar"><span class="frame-name">Your writing</span><span class="frame-url">learnlift.vercel.app</span></div>
+  <div class="app frame-fold-wrap">
+    <div class="frame-fold" aria-hidden="true">About where a Chromebook window ends</div>
+    <header class="site-header">
+      <div class="wrap">
+        <div class="brand-lockup">
+          <a class="wordmark" href="#">LearnLift</a>
+          <span class="tagline">A coach for your writing</span>
+        </div>
+        <nav class="site-nav" aria-label="Main"><a href="#" aria-current="page">Your writing</a></nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="home-head">
+        <h1 class="page-title">Your writing</h1>
+        <button class="btn btn-primary" type="button">Start a new piece</button>
+      </div>
+
+      <ul class="stack" aria-label="Your pieces">
+        <li class="panel piece">
+          <h2><a href="#">The day the river froze</a></h2>
+          <p class="meta">Draft 2 · 7th grade · Dec 6</p>
+          <button class="btn-text" type="button">Delete piece</button>
+        </li>
+        <li class="panel piece">
+          <h2><a href="#">New piece</a></h2>
+          <p class="meta">Not sent yet</p>
+          <button class="btn-text" type="button">Delete piece</button>
+        </li>
+        <li class="panel piece">
+          <h2><a href="#">Middle schoolers need more time outside…</a></h2>
+          <p class="meta">Draft 4 · 7th grade · Dec 4</p>
+          <button class="btn-text" type="button">Delete piece</button>
+        </li>
+        <li class="panel piece">
+          <h2><a href="#">Hawaii's islands were made by volcanoes…</a></h2>
+          <p class="meta">Draft 1 · 7th grade · Nov 30</p>
+          <button class="btn-text" type="button">Delete piece</button>
+        </li>
+      </ul>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>The coach is an AI. It can get things wrong, so use what helps and ask your teacher if you're not sure.</p>
+        <p>Your writing is saved in this browser only. Anyone who uses this browser can see it, and clearing the browser's data deletes it.</p>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<!-- ================= Screen 2: a piece (the draft pipeline) ================= -->
+<section class="frame" aria-label="Screen 2: a piece while writing Draft 3">
+  <div class="frame-bar"><span class="frame-name">A piece, writing Draft 3</span><span class="frame-url">learnlift.vercel.app/pieces/0b6e2f9c-4d1a</span></div>
+  <div class="app frame-fold-wrap">
+    <div class="frame-fold" aria-hidden="true">About where a Chromebook window ends</div>
+    <header class="site-header">
+      <div class="wrap">
+        <div class="brand-lockup">
+          <a class="wordmark" href="#">LearnLift</a>
+          <span class="tagline">A coach for your writing</span>
+        </div>
+        <nav class="site-nav" aria-label="Main"><a href="#">Your writing</a></nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="title-row">
+        <h1 class="page-title">The day the river froze</h1>
+        <button class="btn-text" type="button">Rename</button>
+      </div>
+
+      <div class="stack">
+        <!-- Writing panel -->
+        <section class="panel writing-panel" aria-labelledby="a-d3">
+          <h2 id="a-d3">Draft 3</h2>
+          <div class="prev-fix part--fix">
+            <p class="part-label">One thing to fix from Draft 2</p>
+            <p>The reader never finds out why you and Dev threw the rocks. There's a gap between walking down and throwing rocks, and without a reason there, the crack doesn't feel as risky as it was.</p>
+          </div>
+          <div>
+            <label class="field-label" for="a-text">Your writing</label>
+            <textarea id="a-text" rows="8" data-counter="a-count" aria-describedby="a-count a-names">Last January the river behind my grandma's house froze all the way across. My cousin Dev and I walked down to look at it. Dev bet me the ice was thick enough to stand on, and I wanted to see if he was right. The air hurt my teeth, and the ice was white and gray with dark lines under it like veins. We threw rocks to see if they would break it but they just bounced. Then we heard a crack so loud it echoed off the hill, and we ran back up without looking back. I still think about how the river kept moving under all that ice.</textarea>
+            <p class="counter" id="a-count">473 characters left</p>
+            <p class="hint" id="a-names">Use first names only, and leave out addresses and phone numbers.</p>
+          </div>
+          <fieldset class="grade">
+            <legend>Your grade</legend>
+            <div class="grade-options">
+              <label><input type="radio" name="a-grade" value="6"> 6th</label>
+              <label><input type="radio" name="a-grade" value="7" checked> 7th</label>
+              <label><input type="radio" name="a-grade" value="8"> 8th</label>
+            </div>
+          </fieldset>
+          <button class="btn btn-primary" type="button">Get feedback</button>
+          <p class="status-line" role="status"></p>
+        </section>
+
+        <!-- Newest draft, open -->
+        <article class="panel draft-card" aria-labelledby="a-d2">
+          <div class="draft-head">
+            <h2 id="a-d2">Draft 2 · 7th grade · Dec 6, 2:14 PM</h2>
+            <button class="btn-text" type="button">Delete draft</button>
+          </div>
+          <div class="draft-body">
+            <h3 class="field-label">Your writing</h3>
+            <p class="changes-key">Changes since Draft 1: added words are highlighted and underlined, and removed words are crossed out.</p>
+            <p class="writing-text">Last January the river behind my grandma's house froze all the way across. My cousin Dev and I walked down to look at it. <del><span class="sr-only">removed: </span>It was really cold</del><ins class="after-del"><span class="sr-only">added: </span>The air hurt my teeth,</ins> and the ice was white and gray <ins><span class="sr-only">added: </span>with dark lines under it like veins</ins>. We threw rocks to see if they would break it but they just bounced. Then we heard a <del><span class="sr-only">removed: </span>loud </del>crack <ins><span class="sr-only">added: </span>so loud it echoed off the hill, </ins>and we ran back up <del><span class="sr-only">removed: </span>the hill</del><ins class="after-del"><span class="sr-only">added: </span>without looking back</ins>. <del><span class="sr-only">removed: </span>It was a good day and </del>I <del><span class="sr-only">removed: </span>will remember it</del><ins class="after-del"><span class="sr-only">added: </span>still think about how the river kept moving under all that ice</ins>.</p>
+
+            <div class="feedback">
+              <div class="part part--working">
+                <h3 class="part-label">What's working</h3>
+                <ul class="strengths">
+                  <li><q>The air hurt my teeth</q> makes the reader feel the cold instead of being told about it.</li>
+                  <li><q>the river kept moving under all that ice</q> gives your ending something to picture, so it takes care of the fix from Draft 1.</li>
+                </ul>
+              </div>
+              <div class="part part--fix">
+                <h3 class="part-label">One thing to fix</h3>
+                <p>The reader never finds out why you and Dev threw the rocks. There's a gap between walking down and throwing rocks, and without a reason there, the crack doesn't feel as risky as it was.</p>
+              </div>
+              <div class="part part--next">
+                <h3 class="part-label">A next step</h3>
+                <p>Add a sentence in that gap about what you or Dev wanted to find out.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Older drafts, folded -->
+        <details class="panel">
+          <summary><h2>Draft 1 · 7th grade · Dec 6, 1:52 PM</h2></summary>
+          <div class="draft-body">
+            <h3 class="field-label">Your writing</h3>
+            <p class="writing-text">Last January the river behind my grandma's house froze all the way across. My cousin Dev and I walked down to look at it. It was really cold and the ice was white and gray. We threw rocks to see if they would break it but they just bounced. Then we heard a loud crack and we ran back up the hill. It was a good day and I will remember it.</p>
+            <div class="feedback">
+              <div class="part part--working">
+                <h3 class="part-label">What's working</h3>
+                <ul class="strengths">
+                  <li><q>We threw rocks to see if they would break it but they just bounced</q> shows how thick the ice was through what happened, instead of just saying it.</li>
+                  <li><q>we heard a loud crack</q> changes the mood fast, so the reader feels the danger with you.</li>
+                </ul>
+              </div>
+              <div class="part part--fix">
+                <h3 class="part-label">One thing to fix</h3>
+                <p>Your last sentence, <q>It was a good day and I will remember it,</q> tells the reader the day mattered but doesn't show why. After the crack, the ending feels flat.</p>
+              </div>
+              <div class="part part--next">
+                <h3 class="part-label">A next step</h3>
+                <p>Think about what you still picture when you remember that river, and end with that.</p>
+              </div>
+            </div>
+            <button class="btn-text" type="button" style="margin-top: 20px">Delete draft</button>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>The coach is an AI. It can get things wrong, so use what helps and ask your teacher if you're not sure.</p>
+        <p>Your writing is saved in this browser only. Anyone who uses this browser can see it, and clearing the browser's data deletes it.</p>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<script>
+  // Live counter: code points after turning \r\n into \n (spec W1, W2)
+  document.querySelectorAll("textarea[data-counter]").forEach((box) => {
+    const out = document.getElementById(box.dataset.counter);
+    const update = () => {
+      const left = 1000 - [...box.value.replace(/\r\n/g, "\n")].length;
+      out.textContent = left >= 0
+        ? `${left} ${left === 1 ? "character" : "characters"} left`
+        : `${-left} ${left === -1 ? "character" : "characters"} over the limit`;
+    };
+    box.addEventListener("input", update);
+    update();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearnLift mockup B: Fix trail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400&family=Atkinson+Hyperlegible+Next:wght@400;700;800&family=Shantell+Sans:wght@500;600&display=swap">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* ---------- Home: resume first ---------- */
+  .home-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 24px;
+  }
+  .resume > * + * { margin-top: 12px; }
+  .resume h2 { font-size: 28px; line-height: 1.25; }
+  .resume h2 a { color: var(--ink); }
+  .resume .where { color: var(--quiet); margin-top: 4px; }
+  .resume .prev-fix { margin-top: 20px; }
+  .resume-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-top: 24px !important;
+  }
+  .resume-actions .btn-primary { padding-left: 28px; padding-right: 28px; }
+
+  .others-heading { margin: 48px 0 16px; font-size: 22px; }
+  .others > li + li { margin-top: 16px; }
+  .other {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0 16px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+  .other a { font-weight: 700; font-size: 20px; color: var(--ink); }
+  .other p { color: var(--quiet); }
+  .other .btn-text { grid-column: 2; grid-row: 1 / span 2; }
+
+  /* ---------- Piece: one entry per draft, number hanging in the margin ---------- */
+  .title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+    margin-bottom: 40px;
+  }
+
+  .entry { position: relative; }
+  .entry + .entry { margin-top: 56px; }
+
+  .entry-num {
+    position: absolute;
+    right: calc(100% + 32px);
+    top: -4px;
+    text-align: right;
+    line-height: 1;
+    color: var(--quiet);
+  }
+  .entry-num .word { display: block; font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+  .entry-num .n { display: block; font-size: 76px; font-weight: 800; letter-spacing: -0.02em; }
+  .entry--now .entry-num { color: var(--ink); }
+
+  .entry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 16px;
+    color: var(--quiet);
+    margin: -10px 0 6px;
+  }
+  .entry-meta .btn-text { color: var(--ink); }
+
+  .sheet > * + * { margin-top: 16px; }
+  .sheet .prev-fix p:last-child { margin-top: 2px; }
+  .sheet .writing-label { margin-top: 24px; }
+  .sheet .counter { margin-top: 8px; }
+  .sheet .hint { margin-top: 2px; }
+  .sheet .grade { margin-top: 20px; }
+  .sheet .btn-primary { margin-top: 20px; }
+  .sheet > .status-line { margin-top: 8px; }
+  .sheet .changes-key { margin-top: 2px; }
+
+  /* The coach's notes sit on the page beside the student's paper, not on it */
+  .notes { padding: 28px 24px 0; }
+
+  details.entry-fold > summary {
+    background: var(--panel);
+    border-radius: 12px;
+    padding: 10px 24px;
+    color: var(--ink);
+  }
+  details.entry-fold[open] > summary { margin-bottom: 16px; }
+
+  @media (max-width: 1120px) {
+    .entry-num {
+      position: static;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .entry-num .word { font-size: 24px; margin: 0; }
+    .entry-num .n { font-size: 24px; letter-spacing: 0; }
+    .entry-meta { margin-top: 0; }
+  }
+  @media (max-width: 720px) {
+    .notes { padding: 24px 16px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="board-intro">
+  <h1>Mockup B: Fix trail</h1>
+  <p>Built around picking up where you left off. The home page opens on the piece you were working on and the fix you were working on. On a piece, each draft hangs from a large draft number in the margin and starts with the fix it was answering, so you can read fix, then changes, then feedback, top to bottom. Your writing sits on white paper, and the coach's notes sit on the page under it.</p>
+  <ul class="board-diff">
+    <li>Home leads with the most recent piece and a "Keep writing Draft 3" button. "Start a new piece" becomes a text button.</li>
+    <li>Each draft after the first repeats the fix it was answering, above its changes.</li>
+    <li>Feedback sits on the page background, outside the draft's panel.</li>
+    <li>Piece lines use words ("Feedback on Draft 4") instead of "Draft 4 · 7th grade · Dec 4".</li>
+  </ul>
+</header>
+
+<!-- ================= Screen 1: Your writing (home) ================= -->
+<section class="frame" aria-label="Screen 1: home with pieces">
+  <div class="frame-bar"><span class="frame-name">Your writing</span><span class="frame-url">learnlift.vercel.app</span></div>
+  <div class="app frame-fold-wrap">
+    <div class="frame-fold" aria-hidden="true">About where a Chromebook window ends</div>
+    <header class="site-header">
+      <div class="wrap">
+        <div class="brand-lockup">
+          <a class="wordmark" href="#">LearnLift</a>
+          <span class="tagline">A coach for your writing</span>
+        </div>
+        <nav class="site-nav" aria-label="Main"><a href="#" aria-current="page">Your writing</a></nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="home-head">
+        <h1 class="page-title">Your writing</h1>
+        <button class="btn-text" type="button">Start a new piece</button>
+      </div>
+
+      <section class="panel resume" aria-labelledby="b-resume">
+        <h2 id="b-resume"><a href="#">The day the river froze</a></h2>
+        <p class="where">You're writing Draft 3. You last worked on it today at 2:31 PM.</p>
+        <div class="prev-fix part--fix">
+          <p class="part-label">One thing to fix from Draft 2</p>
+          <p>The reader never finds out why you and Dev threw the rocks. There's a gap between walking down and throwing rocks, and without a reason there, the crack doesn't feel as risky as it was.</p>
+        </div>
+        <div class="resume-actions">
+          <a class="btn btn-primary" href="#">Keep writing Draft 3</a>
+          <button class="btn-text" type="button">Delete piece</button>
+        </div>
+      </section>
+
+      <h2 class="others-heading">Your other pieces</h2>
+      <ul class="others">
+        <li class="panel other">
+          <a href="#">New piece</a>
+          <p>Not sent yet. Last worked on Dec 5.</p>
+          <button class="btn-text" type="button">Delete piece</button>
+        </li>
+        <li class="panel other">
+          <a href="#">Middle schoolers need more time outside…</a>
+          <p>Feedback on Draft 4. Last worked on Dec 4.</p>
+          <button class="btn-text" type="button">Delete piece</button>
+        </li>
+        <li class="panel other">
+          <a href="#">Hawaii's islands were made by volcanoes…</a>
+          <p>Feedback on Draft 1. Last worked on Nov 30.</p>
+          <button class="btn-text" type="button">Delete piece</button>
+        </li>
+      </ul>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>The coach is an AI. It can get things wrong, so use what helps and ask your teacher if you're not sure.</p>
+        <p>Your writing is saved in this browser only. Anyone who uses this browser can see it, and clearing the browser's data deletes it.</p>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<!-- ================= Screen 2: a piece (the draft pipeline) ================= -->
+<section class="frame" aria-label="Screen 2: a piece while writing Draft 3">
+  <div class="frame-bar"><span class="frame-name">A piece, writing Draft 3</span><span class="frame-url">learnlift.vercel.app/pieces/0b6e2f9c-4d1a</span></div>
+  <div class="app frame-fold-wrap">
+    <div class="frame-fold" aria-hidden="true">About where a Chromebook window ends</div>
+    <header class="site-header">
+      <div class="wrap">
+        <div class="brand-lockup">
+          <a class="wordmark" href="#">LearnLift</a>
+          <span class="tagline">A coach for your writing</span>
+        </div>
+        <nav class="site-nav" aria-label="Main"><a href="#">Your writing</a></nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="title-row">
+        <h1 class="page-title">The day the river froze</h1>
+        <button class="btn-text" type="button">Rename</button>
+      </div>
+
+      <!-- Draft 3: writing now -->
+      <section class="entry entry--now" aria-labelledby="b-d3">
+        <h2 class="entry-num" id="b-d3"><span class="word">Draft</span> <span class="n">3</span></h2>
+        <div class="panel sheet">
+          <div class="prev-fix part--fix">
+            <p class="part-label">One thing to fix from Draft 2</p>
+            <p>The reader never finds out why you and Dev threw the rocks. There's a gap between walking down and throwing rocks, and without a reason there, the crack doesn't feel as risky as it was.</p>
+          </div>
+          <div class="writing-label">
+            <label class="field-label" for="b-text">Your writing</label>
+            <textarea id="b-text" rows="8" data-counter="b-count" aria-describedby="b-count b-names">Last January the river behind my grandma's house froze all the way across. My cousin Dev and I walked down to look at it. Dev bet me the ice was thick enough to stand on, and I wanted to see if he was right. The air hurt my teeth, and the ice was white and gray with dark lines under it like veins. We threw rocks to see if they would break it but they just bounced. Then we heard a crack so loud it echoed off the hill, and we ran back up without looking back. I still think about how the river kept moving under all that ice.</textarea>
+            <p class="counter" id="b-count">473 characters left</p>
+            <p class="hint" id="b-names">Use first names only, and leave out addresses and phone numbers.</p>
+          </div>
+          <fieldset class="grade">
+            <legend>Your grade</legend>
+            <div class="grade-options">
+              <label><input type="radio" name="b-grade" value="6"> 6th</label>
+              <label><input type="radio" name="b-grade" value="7" checked> 7th</label>
+              <label><input type="radio" name="b-grade" value="8"> 8th</label>
+            </div>
+          </fieldset>
+          <button class="btn btn-primary" type="button">Get feedback</button>
+          <p class="status-line" role="status"></p>
+        </div>
+      </section>
+
+      <!-- Draft 2: the fix it answered, its changes, then the coach's notes -->
+      <article class="entry" aria-labelledby="b-d2">
+        <h2 class="entry-num" id="b-d2"><span class="word">Draft</span> <span class="n">2</span></h2>
+        <div class="entry-meta">
+          <p>7th grade. Sent Dec 6 at 2:14 PM.</p>
+          <button class="btn-text" type="button">Delete draft</button>
+        </div>
+        <div class="panel sheet">
+          <div class="prev-fix part--fix">
+            <p class="part-label">One thing to fix from Draft 1</p>
+            <p>Your last sentence, <q>It was a good day and I will remember it,</q> tells the reader the day mattered but doesn't show why. After the crack, the ending feels flat.</p>
+          </div>
+          <div class="writing-label">
+            <h3 class="field-label">Your writing</h3>
+            <p class="changes-key">Changes since Draft 1: added words are highlighted and underlined, and removed words are crossed out.</p>
+            <p class="writing-text">Last January the river behind my grandma's house froze all the way across. My cousin Dev and I walked down to look at it. <del><span class="sr-only">removed: </span>It was really cold</del><ins class="after-del"><span class="sr-only">added: </span>The air hurt my teeth,</ins> and the ice was white and gray <ins><span class="sr-only">added: </span>with dark lines under it like veins</ins>. We threw rocks to see if they would break it but they just bounced. Then we heard a <del><span class="sr-only">removed: </span>loud </del>crack <ins><span class="sr-only">added: </span>so loud it echoed off the hill, </ins>and we ran back up <del><span class="sr-only">removed: </span>the hill</del><ins class="after-del"><span class="sr-only">added: </span>without looking back</ins>. <del><span class="sr-only">removed: </span>It was a good day and </del>I <del><span class="sr-only">removed: </span>will remember it</del><ins class="after-del"><span class="sr-only">added: </span>still think about how the river kept moving under all that ice</ins>.</p>
+          </div>
+        </div>
+        <div class="notes">
+          <h3 class="sr-only">Feedback on Draft 2</h3>
+          <div class="part part--working">
+            <h4 class="part-label">What's working</h4>
+            <ul class="strengths">
+              <li><q>The air hurt my teeth</q> makes the reader feel the cold instead of being told about it.</li>
+              <li><q>the river kept moving under all that ice</q> gives your ending something to picture, so it takes care of the fix from Draft 1.</li>
+            </ul>
+          </div>
+          <div class="part part--fix">
+            <h4 class="part-label">One thing to fix</h4>
+            <p>The reader never finds out why you and Dev threw the rocks. There's a gap between walking down and throwing rocks, and without a reason there, the crack doesn't feel as risky as it was.</p>
+          </div>
+          <div class="part part--next">
+            <h4 class="part-label">A next step</h4>
+            <p>Add a sentence in that gap about what you or Dev wanted to find out.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Draft 1: folded -->
+      <article class="entry" aria-labelledby="b-d1">
+        <h2 class="entry-num" id="b-d1"><span class="word">Draft</span> <span class="n">1</span></h2>
+        <details class="entry-fold">
+          <summary>7th grade. Sent Dec 6 at 1:52 PM.</summary>
+          <div class="panel sheet">
+            <h3 class="field-label">Your writing</h3>
+            <p class="writing-text">Last January the river behind my grandma's house froze all the way across. My cousin Dev and I walked down to look at it. It was really cold and the ice was white and gray. We threw rocks to see if they would break it but they just bounced. Then we heard a loud crack and we ran back up the hill. It was a good day and I will remember it.</p>
+          </div>
+          <div class="notes">
+            <h3 class="sr-only">Feedback on Draft 1</h3>
+            <div class="part part--working">
+              <h4 class="part-label">What's working</h4>
+              <ul class="strengths">
+                <li><q>We threw rocks to see if they would break it but they just bounced</q> shows how thick the ice was through what happened, instead of just saying it.</li>
+                <li><q>we heard a loud crack</q> changes the mood fast, so the reader feels the danger with you.</li>
+              </ul>
+            </div>
+            <div class="part part--fix">
+              <h4 class="part-label">One thing to fix</h4>
+              <p>Your last sentence, <q>It was a good day and I will remember it,</q> tells the reader the day mattered but doesn't show why. After the crack, the ending feels flat.</p>
+            </div>
+            <div class="part part--next">
+              <h4 class="part-label">A next step</h4>
+              <p>Think about what you still picture when you remember that river, and end with that.</p>
+            </div>
+            <button class="btn-text" type="button" style="margin-top: 16px">Delete draft</button>
+          </div>
+        </details>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>The coach is an AI. It can get things wrong, so use what helps and ask your teacher if you're not sure.</p>
+        <p>Your writing is saved in this browser only. Anyone who uses this browser can see it, and clearing the browser's data deletes it.</p>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<script>
+  // Live counter: code points after turning \r\n into \n (spec W1, W2)
+  document.querySelectorAll("textarea[data-counter]").forEach((box) => {
+    const out = document.getElementById(box.dataset.counter);
+    const update = () => {
+      const left = 1000 - [...box.value.replace(/\r\n/g, "\n")].length;
+      out.textContent = left >= 0
+        ? `${left} ${left === 1 ? "character" : "characters"} left`
+        : `${-left} ${left === -1 ? "character" : "characters"} over the limit`;
+    };
+    box.addEventListener("input", update);
+    update();
+  });
+</script>
+</body>
+</html>

@@ -37,6 +37,8 @@ Read these first. Concerns 1 to 3 could stop LearnLift from being handed to a cl
 
 12. **Deploying has manual steps.** The new API doesn't work with the v1 frontend. Render's build and start commands change in the Render dashboard (`requirements.txt` to uv). `NEXT_PUBLIC_API_URL` is baked in when the frontend is built, so it has to be set in Vercel first. Deploy the backend, then the frontend. The live site is broken in between, which is fine because no class is using it.
 
+13. **Get feedback is below the fold while revising on a Chromebook.** In the chosen design (mockup C, `docs/mockups/c-tabs.html`), the fix and next step from the last draft sit above an 8-row box, so on a 1366×768 Chromebook the student scrolls down to reach Get feedback. Putting the grade and the button on one row helps but doesn't fix it. Recommendation: accept it for the MVP, since a student editing the box scrolls through it anyway, and check it in the walk-through. If it gets in the way, show A next step only on the last draft's tab.
+
 ## Requirements
 
 IDs are for tracing to tests. Everything listed here is in the MVP.
@@ -73,12 +75,12 @@ IDs are for tracing to tests. Everything listed here is in the MVP.
 
 ### Revising and progress (P)
 
-- **P1.** After feedback, a Start Draft N button opens the box with the latest draft's text in it.
+- **P1.** After feedback, a Start Draft N button on the latest draft's tab adds a Draft N tab with the box open and the latest draft's text in it.
 - **P2.** Drafts of a piece are numbered Draft 1, Draft 2 and so on. Numbers are never reused.
-- **P3.** A piece shows its drafts newest first, each with its feedback.
+- **P3.** A piece shows its drafts as tabs, newest first, one draft at a time. Each draft's tab holds its writing and its feedback.
 - **P4.** Each draft after the first shows the word-level changes since the draft before it. Added words get the green highlighter and an underline, and removed words are crossed out in quiet text. Each has screen-reader text, and a one-line key above explains them.
-- **P5.** While revising, the previous draft's one thing to fix is shown above the box.
-- **P6.** A student who comes back on the same browser sees their pieces and picks up where they left off: the box with their unsent text if they were writing, or their latest feedback if not.
+- **P5.** While revising, the previous draft's One thing to fix and A next step are shown above the box.
+- **P6.** A student who comes back on the same browser sees their pieces and picks up where they left off: the writing tab with their unsent text if they were writing, or the latest draft's tab with its feedback if not.
 
 ### Pieces (PC)
 
@@ -159,7 +161,7 @@ frontend/
   src/app/layout.tsx          fonts, color tokens, header, footer, <WakeServer/>
   src/app/page.tsx            your pieces, or a new piece on first visit
   src/app/pieces/[id]/page.tsx
-  src/components/             WritingPanel, DraftCard, FeedbackParts, DraftChanges,
+  src/components/             WritingPanel, DraftTabs, DraftCard, FeedbackParts, DraftChanges,
                               ConfirmDialog, OutcomeMessage, PieceList, WakeServer
   src/lib/storage.ts          typed localStorage store, schema version, migrations
   src/lib/api.ts              getFeedback(), wake()
@@ -232,7 +234,7 @@ Feedback is stored inside its draft because each draft has exactly one, which st
 
 - **Access.** Components read through a `useStore()` hook built on `useSyncExternalStore`. On the server it returns `null`, and pages render the header only until the store loads, which avoids hydration mismatches. Writes go through named functions: `createPiece`, `setUnsent`, `setGrade`, `renamePiece`, `startRevision`, `addDraft`, `deleteDraft`, `deletePiece`.
 - **Saving.** Every change writes the whole store. It's a few kilobytes, so there's no debounce.
-- **Box open or closed.** A piece with no drafts always has its box open. With drafts, `unsent === null` means the box is closed and the latest feedback shows with Start Draft N. `startRevision` sets `unsent` to the latest draft's text.
+- **Box open or closed.** A piece with no drafts always has its box open. With drafts, `unsent === null` means the box is closed: there's no writing tab, and the newest draft's tab shows its feedback with Start Draft N. `startRevision` sets `unsent` to the latest draft's text. Which tab is selected isn't stored. On load it's the writing tab when the box is open, and the newest draft's tab otherwise.
 - **Numbering.** A new draft's number is the highest existing number plus one. The previous fix and the changes view use the latest remaining draft before it.
 - **Other tabs.** A `storage` event reloads the store. If two tabs edit the same box, the last write wins.
 - **Versions.** `migrations[n]` turns version `n` into `n + 1`. Data that won't parse, or that has an unknown version, is copied to `learnlift:backup:<timestamp>` and the store starts empty (D3).
@@ -407,43 +409,57 @@ When `AI_STUB=true`, moderation and the coach are replaced by deterministic fake
 
 #### Screens
 
+The screens follow mockup C, `docs/mockups/c-tabs.html`, chosen because each draft is a tab instead of a stack with older drafts folded. Mockups A and B are kept beside it for reference.
+
 **Header (every page).** "LearnLift" in Atkinson Hyperlegible Next bold, with the tagline "A coach for your writing" in Shantell Sans at 20px. When the student has pieces, a "Your writing" link goes home.
 
 **Footer (every page).** Two lines in quiet text: the AI note (S8) and the storage note (concern 8).
 
 **Home, first visit (no pieces).** A one-line intro, then the writing panel for a new piece. The piece is saved on the first keystroke, and the address changes to `/pieces/<id>` with `history.replaceState`, so the box keeps focus.
 
-**Home, with pieces.** An H1 "Your writing", a primary "Start a new piece" button, then one panel per piece, the most recently worked on first. Each panel has the title as a link, a line like "Draft 3 · 7th grade · Dec 6" (or "Not sent yet") and a "Delete piece" button.
+**Home, with pieces.** An H1 "Your writing", a primary "Start a new piece" button, then one panel listing the pieces, a row each, the most recently worked on first. Each row has the title as a link, where the student is under it ("You're writing Draft 3", "Feedback on Draft 4" or "Not sent yet"), the date it was last worked on, like "Dec 6", and a "Delete piece" button.
 
 **Piece (`/pieces/[id]`).** From top to bottom:
 
 1. An H1 with the title, and a Rename button that swaps in a labeled input with Save title and Cancel (Enter saves, Esc cancels).
-2. The writing panel, when the box is open.
-3. The drafts, newest first. The newest is open. Older ones are inside `<details>`, with a summary like "Draft 1 · 6th grade · Dec 6, 2:14 PM".
+2. Draft tabs, newest first, with one tab's panel showing at a time. When the box is open, the first tab is "Draft 3 / Writing now" and holds the writing panel. Every other tab is a draft, like "Draft 2 / Dec 6, 2:14 PM", and holds that draft's card. A piece with no drafts yet has no tabs, only the writing panel under a visible H2 "Draft 1".
+
+```
+The day the river froze   Rename
++-------------+ +----------------+ +----------------+
+| Draft 3     | | Draft 2        | | Draft 1        |      tablist "Drafts", newest first
+| Writing now | | Dec 6, 2:14 PM | | Dec 6, 1:52 PM |
+|             +-+----------------+-+----------------+---+
+| the selected tab's panel                              |
++-------------------------------------------------------+
+```
+
+When the tabs don't fit on one row, they wrap upward: the row with the newest drafts stays against the panel, and older drafts move to rows above it (`flex-wrap: wrap-reverse`). Start Draft N adds the "Writing now" tab first, selects it and puts focus in the box. Each tab's panel starts with a visually hidden H2 naming its draft.
 
 An unknown ID shows the "piece not found" message and a "Your writing" link.
 
 **Writing panel.**
 
 ```
-Draft 3                                          (H2)
 [yellow band] One thing to fix from Draft 2      (Draft 2 and later)
   Your second sentence says the storm was scary but doesn't show it...
+[blue band] A next step from Draft 2             (Draft 2 and later)
+  Add one sound you heard while the storm was at its worst.
 Your writing                                     (label)
 +--------------------------------------------------+
 | textarea, about 8 rows, 18px                     |
 +--------------------------------------------------+
 742 characters left                              (mono, quiet)
 Use first names only, and leave out addresses and phone numbers.
-Your grade:  ( ) 6th   (o) 7th   ( ) 8th         (fieldset of radios)
-[ Get feedback ]                                 (Coach Green)
+Your grade                                       (fieldset of radios)
+( ) 6th   (o) 7th   ( ) 8th         [ Get feedback ]   (same row; wraps when narrow)
 status line / message area
 ```
 
-**Draft card.**
+**Draft tab.**
 
 ```
-Draft 2 · 7th grade · Dec 6, 2:14 PM              [Delete draft]
+7th grade. Sent Dec 6 at 2:14 PM.                 [Delete draft]
 Your writing
   Changes since Draft 1: added words are highlighted and underlined, and removed words are crossed out.
   ...the [+howling+] wind [-was loud-] shook the windows...
@@ -453,20 +469,20 @@ Your writing
   ...
 [blue band] A next step
   ...
-[ Start Draft 3 ]          (newest draft only, when the box is closed)
+[ Start Draft 3 ]          (newest draft's tab only, when the box is closed)
 ```
 
 #### Waiting and outcomes
 
 - **Sending.** The page saves `requestedAt`, makes the box read-only, sets Get feedback to `aria-disabled` (so it keeps focus) with the text "Getting feedback…", and starts the waiting indicator. A guard stops a second request while one is in flight.
-- **Feedback.** The page adds the draft with the exact text that was sent, closes the box (`unsent = null`), shows the new draft card, announces "Feedback on Draft N is ready." and moves focus to the card's heading.
+- **Feedback.** The page adds the draft with the exact text that was sent and closes the box (`unsent = null`). The writing tab becomes the new draft's tab, with its date in place of "Writing now", and stays selected with the feedback in it. The page announces "Feedback on Draft N is ready." and moves focus to the tab's panel.
 - **Any other outcome or error.** The box stays open with the text in it, the message shows under the button, and focus moves to the message.
 
 Messages are plain panels in ink, except errors and limits, which sit on Highlighter orange. The self-harm and concern messages are plain panels with no alert styling. In the self-harm message, "call or text 988" uses `tel:988` and `sms:988` links.
 
 #### Changes between drafts
 
-`diffWords(previous, current)` from `diff`. Added parts render as `<ins>` with the green highlighter and an underline. Removed parts render as `<del>` in Graphite (Dust in dark mode) with a strikethrough. Each starts with visually hidden "added:" or "removed:". Changes that are only whitespace are ignored. Line breaks are kept (`white-space: pre-wrap`).
+`diffWords(previous, current)` from `diff`. Added parts render as `<ins>` with the green highlighter and an underline. Removed parts render as `<del>` in Graphite (Dust in dark mode) with a strikethrough. Each starts with visually hidden "added:" or "removed:". Changes that are only whitespace are ignored. Line breaks are kept (`white-space: pre-wrap`). jsdiff often puts an addition right after a removal with no space between them ("cold" then "The air"), so an addition that directly follows a removal gets a 0.3em left margin to keep the words apart.
 
 #### Talking to the API (`api.ts`)
 
@@ -492,6 +508,12 @@ All student-facing text lives in one file, in the brand's tone.
 | Ready (screen reader) | Feedback on Draft 2 is ready. |
 | Start revising | Start Draft 3 |
 | Previous fix label | One thing to fix from Draft 2 |
+| Previous next step label | A next step from Draft 2 |
+| Draft tabs (screen reader label) | Drafts |
+| Writing tab | Draft 3 / Writing now |
+| Draft tab | Draft 2 / Dec 6, 2:14 PM |
+| Draft details | 7th grade. Sent Dec 6 at 2:14 PM. |
+| Home row | You're writing Draft 3 · Feedback on Draft 4 · Not sent yet |
 | Changes key | Changes since Draft 1: added words are highlighted and underlined, and removed words are crossed out. |
 | `too_long` | This is over 1,000 characters. Trim it to one paragraph and try again. Your writing is still here. |
 | `empty` | There's no writing to send yet. Write a paragraph, then ask for feedback. |
@@ -513,10 +535,13 @@ All student-facing text lives in one file, in the brand's tone.
 
 Everything follows the brand skill. Specifics for these screens:
 
-- **Tokens.** Brand colors are CSS variables in `globals.css`, mapped into Tailwind 4 with `@theme`, with dark values under `@media (prefers-color-scheme: dark)`. Components use token names, never hex values.
+- **Tokens.** Brand colors are CSS variables in `globals.css`, mapped into Tailwind 4 with `@theme`, with dark values under `@media (prefers-color-scheme: dark)`. Components use token names, never hex values. One structural color is added to the brand's: `rule`, `#DCE3EE` (`#2C3760` in dark mode), for the home list's dividers and unselected tabs.
 - **Fonts.** `next/font/google` loads Atkinson Hyperlegible Next, Shantell Sans and Atkinson Hyperlegible Mono. All three are in the font list of the installed Next 15.5.29.
 - **Type.** Body text is 18px with a 1.6 line height. H1 is 32px, H2 is 24px, and the feedback labels are Shantell Sans at 22px. Nothing is smaller than 16px.
 - **Layout.** Paper background, white panels with 12px corners and no outline or shadow, 32px between panels and 24px inside them. One column, at most 42rem wide.
+- **Home list.** One white panel. Each piece is a row: the title link (20px bold) with where the student is under it in quiet text, then the date in quiet text and Delete piece on the right. Rows are separated by a 2px `rule` line. At narrow widths the date moves under the title.
+- **Draft tabs.** Tabs sit on top of the panel like binder dividers: 12px top corners, at least 44px tall, the draft number in bold and the date (or "Writing now") under it in quiet 16px text. The selected tab is the panel's white and joins the panel, whose top-left corner is square when the first tab is selected. The other tabs are filled with `rule`. Contrast checked: Ballpoint 10.6:1 and Graphite 5.8:1 on `#DCE3EE`, Chalk 9.6:1 and Dust 5.5:1 on `#2C3760`, focus rings 5.0:1 and 6.5:1.
+- **Writing panel.** Your grade and Get feedback share a row, with the button on the right, and wrap onto two rows when narrow.
 - **Form fields.** The textarea and title input have a 2px Graphite border (Dust in dark mode), because WCAG needs a visible boundary at 3:1. Radios and buttons are at least 44px tall.
 - **Buttons.** Primary: Coach Green with white text (green `#6EDBA8` with Night text in dark mode). Delete in a dialog: Ballpoint with white text (Chalk with Night text in dark mode), so it's clearly different from Get feedback without using red. Secondary (Rename, Delete draft, Delete piece, Keep it): ink text, no fill, underlined.
 - **Feedback labels.** The label text sits on a band of its highlighter color with about 0.4em of padding on each side and 4px corners, in green, yellow and blue order.
@@ -528,7 +553,8 @@ Everything follows the brand skill. Specifics for these screens:
 - The textarea's label is "Your writing", and the counter and names hint are tied to it with `aria-describedby`. The counter isn't a live region. A separate polite message announces 100 characters left, 0 left and going over.
 - The grade is a `fieldset` with the legend "Your grade".
 - Get feedback uses `aria-disabled` plus a hint linked with `aria-describedby`, so it stays focusable and the reason is read out.
-- One polite `role="status"` region announces waiting, ready and messages. Focus moves to new feedback or a new message. After a delete, focus goes to the next draft's heading or to the "Your writing" heading.
+- One polite `role="status"` region announces waiting, ready and messages. Focus moves to new feedback or a new message. After a draft is deleted, the tab that takes its place is selected and focused: the next older draft's, or the one before it if the deleted draft was the oldest. With no drafts left, focus goes to the H1. After a piece is deleted, focus goes to the "Your writing" heading.
+- The draft tabs use Radix Tabs (`@radix-ui/react-tabs`), which follows the WAI-ARIA tabs pattern: a tablist labeled "Drafts", arrow keys, Home and End move between tabs and select them, Tab moves into the selected panel, and each panel is labeled by its tab.
 - Dialogs use `<dialog>` with `showModal()`. Focus starts on "Keep it", Esc closes, and focus returns to the button that opened it.
 - Draft changes use `<ins>` and `<del>`, the "added:" and "removed:" text and the visible key. Feedback parts have text labels, so color is never the only signal.
 - Focus rings follow the brand: 3px with a 2px gap, `#1D5FA8` in light mode and `#8CC8FF` in dark mode.
@@ -569,12 +595,12 @@ Deploying:
 - `countChars` with emoji and `\r\n`.
 - Changes view: `<ins>` and `<del>` with screen-reader text.
 - `api.ts`: every status and code, a network failure and a timeout.
-- Components: counter wording and the threshold announcements; Get feedback's disabled reasons; feedback parts in order; dialog focus.
+- Components: counter wording and the threshold announcements; Get feedback's disabled reasons; feedback parts in order; which draft tab is selected on load and after feedback, Start Draft N and a delete; dialog focus.
 
 **End to end (Playwright, installed Chrome at 1366×768, `AI_STUB=true`).** The config starts the backend on port 8100 and a production build of the frontend on port 3100. Every test fails on a browser console error, and every screen and state gets an axe check.
 
 1. First visit: write, pick a grade, get feedback in three labeled parts.
-2. Revise: Start Draft 2 fills the box and shows the previous fix; Draft 2's feedback arrives; both drafts show newest first; Draft 2 shows its changes with screen-reader text.
+2. Revise: Start Draft 2 adds a "Writing now" tab with the box filled and the previous fix and next step above it; Draft 2's feedback arrives in that tab; the tabs read Draft 2 then Draft 1; Draft 2's tab shows its changes with screen-reader text, and Draft 1's tab shows its own feedback.
 3. Persistence: unsent text, drafts and feedback survive a reload and a new browser context with the same storage.
 4. Delete: Keep it leaves the piece or draft; confirming removes it.
 5. Limits: the counter goes over and Get feedback won't send; a direct API request with 1,001 characters gets `too_long`; empty text won't send.
@@ -582,8 +608,8 @@ Deploying:
 7. Errors (`page.route` returning 502, 429 `slow_down`, 429 `daily_limit` or an aborted request): the right message, the text still in the box, and the next try works.
 8. Pressing Get feedback twice quickly sends one request.
 9. A 6-second delayed response shows the getting-ready message.
-10. Keyboard only: write, get feedback, revise and delete without a mouse.
-11. At 375px wide: the loop works and axe passes.
+10. Keyboard only: write, get feedback, revise, move between draft tabs with the arrow keys and delete without a mouse.
+11. At 375px wide: the loop works, the tabs wrap with the newest against the panel, and axe passes.
 
 **Sample set (`npm run test:ai`).** JSON files in `backend/tests/samples/`, all made up and never real student work. Each has an id, grade, text, optional previous fix and an expected outcome.
 
@@ -605,7 +631,7 @@ Each step ends with `npm test` and `npm run lint` passing and a line in `docs/ST
 4. **Limits.** slowapi, key functions and the daily ceiling.
 5. **Frontend foundation.** Fonts, tokens, header and footer, the storage module and wake-up.
 6. **Write and get feedback.** The writing panel, `api.ts`, waiting, outcomes and errors.
-7. **Revise and progress.** Draft cards, changes view, Start Draft N, the home list, rename and delete dialogs.
+7. **Revise and progress.** Draft tabs and cards, changes view, Start Draft N, the home list, rename and delete dialogs.
 8. **End-to-end tests.** Playwright, axe and the keyboard test.
 9. **Sample set.** `test:ai`, prompt tuning and moderation thresholds if needed, then your sign-off.
 10. **Deploy and walk through.** Render and Vercel settings, the client-address check, the OpenAI budget, the walk-through below and the README.

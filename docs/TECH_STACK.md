@@ -7,6 +7,7 @@ This project will use the following high level technical stack:
 - The OpenAI Python SDK for feedback, using structured outputs with a Pydantic model so every response has all three parts. The model name comes from configuration, not code.
 - OpenAI's moderation endpoint (`omni-moderation-latest`, free), through the same SDK, run on every draft before feedback is requested
 - jsdiff (the `diff` npm package) for the word-level changes between drafts. Changes render as `<ins>` and `<del>` with a visible marker and screen-reader text, not color alone.
+- Radix UI Tabs (`@radix-ui/react-tabs`) for a piece's draft tabs. It's unstyled, so it takes the brand's look through Tailwind, and it handles the keyboard and screen-reader behavior of the WAI-ARIA tabs pattern. It supports React 19.
 
 The frontend gets feedback from the backend's JSON API (`POST /api/feedback`). The request carries the text, the grade and, for Draft 2 and later, the previous draft's one thing to fix. That fix comes from the browser, so the server validates and length-limits it like the text. The response says which outcome it is: feedback in three parts, flagged writing or writing that suggests self-harm, so the frontend shows the right message. The page calls `GET /api/health` as soon as it opens, to wake the backend.
 

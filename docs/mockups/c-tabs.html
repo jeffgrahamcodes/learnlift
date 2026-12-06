@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LearnLift mockup C: Divider tabs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400&family=Atkinson+Hyperlegible+Next:wght@400;700;800&family=Shantell+Sans:wght@500;600&display=swap">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* ---------- Home: one list ---------- */
+  .home-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .piece-list { padding-top: 4px; padding-bottom: 4px; }
+  .piece-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 0 24px;
+    padding: 16px 0;
+  }
+  .piece-row + .piece-row { border-top: 2px solid var(--rule); }
+  .piece-row a { font-weight: 700; font-size: 20px; color: var(--ink); }
+  .piece-row .where { color: var(--quiet); }
+  .piece-row .when { color: var(--quiet); grid-column: 2; grid-row: 1 / span 2; }
+  .piece-row .btn-text { grid-column: 3; grid-row: 1 / span 2; }
+
+  /* ---------- Piece: one draft at a time ---------- */
+  .title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+    margin-bottom: 24px;
+  }
+
+  /* When tabs don't fit on one row, the newest stay on the row against the panel */
+  .tabs { display: flex; flex-wrap: wrap-reverse; gap: 6px; align-items: flex-start; } /* wrap-reverse flips the cross axis: flex-start is the bottom */
+  .tabs [role="tab"] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 44px;
+    padding: 10px 20px 10px;
+    border: 0;
+    border-radius: 12px 12px 0 0;
+    background: var(--rule);
+    color: var(--ink);
+    font: inherit;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+  }
+  .tabs [role="tab"] .tab-name { font-weight: 700; }
+  .tabs [role="tab"] .tab-sub { font-size: 16px; color: var(--quiet); }
+  .tabs [role="tab"]:hover .tab-name { text-decoration: underline; text-underline-offset: 3px; }
+  .tabs [role="tab"][aria-selected="true"] { background: var(--panel); padding-top: 14px; }
+  .tabs [role="tab"][aria-selected="true"] .tab-name { text-decoration: none; }
+  .tabs [role="tab"]:focus-visible { outline-offset: -3px; }
+
+  [role="tabpanel"].first { border-top-left-radius: 0; }
+  [role="tabpanel"] > * + * { margin-top: 16px; }
+  [role="tabpanel"] > .sr-only + * { margin-top: 0; }
+
+  .carry > * + * { margin-top: 14px; }
+  .carry p:not(.part-label) { margin-top: 0; }
+
+  .send-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-top: 16px;
+  }
+  [role="tabpanel"] .counter { margin-top: 8px; }
+  [role="tabpanel"] .hint { margin-top: 2px; }
+  [role="tabpanel"] .status-line { margin-top: 8px; }
+
+  .draft-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 16px;
+    color: var(--quiet);
+  }
+  .draft-meta .btn-text { color: var(--ink); }
+  .feedback { margin-top: 28px !important; }
+
+  @media (max-width: 720px) {
+    .piece-row { grid-template-columns: 1fr auto; }
+    .piece-row .when { grid-column: 1; grid-row: auto; }
+    .piece-row .btn-text { grid-column: 2; grid-row: 1 / span 3; }
+    .tabs [role="tab"] { padding: 8px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="board-intro">
+  <h1>Mockup C: Divider tabs</h1>
+  <p>One draft at a time. The home page is a single list. On a piece, each draft is a tab, newest first, like the dividers in a binder. The Draft 3 tab holds the box, with the fix and the next step from Draft 2 above it, so you don't have to switch tabs while you write. The Draft 2 tab holds its changes and its full feedback. Screen 3 is the same piece with the Draft 2 tab open. The tabs work: click them or use the arrow keys.</p>
+  <ul class="board-diff">
+    <li>Drafts are tabs instead of a stack with older drafts folded.</li>
+    <li>While writing, A next step from the last draft shows as well as One thing to fix.</li>
+    <li>Your grade and Get feedback share a row, to bring the button higher on a Chromebook screen.</li>
+    <li>Home is one panel with a row per piece instead of a panel per piece.</li>
+  </ul>
+</header>
+
+<!-- ================= Screen 1: Your writing (home) ================= -->
+<section class="frame" aria-label="Screen 1: home with pieces">
+  <div class="frame-bar"><span class="frame-name">Your writing</span><span class="frame-url">learnlift.vercel.app</span></div>
+  <div class="app frame-fold-wrap">
+    <div class="frame-fold" aria-hidden="true">About where a Chromebook window ends</div>
+    <header class="site-header">
+      <div class="wrap">
+        <div class="brand-lockup">
+          <a class="wordmark" href="#">LearnLift</a>
+          <span class="tagline">A coach for your writing</span>
+        </div>
+        <nav class="site-nav" aria-label="Main"><a href="#" aria-current="page">Your writing</a></nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="home-head">
+        <h1 class="page-title">Your writing</h1>
+        <button class="btn btn-primary" type="button">Start a new piece</button>
+      </div>
+
+      <ul class="panel piece-list" aria-label="Your pieces">
+        <li class="piece-row">
+          <a href="#">The day the river froze</a>
+          <p class="where">You're writing Draft 3</p>
+          <p class="when">Dec 6</p>
+          <button class="btn-text" type="button">Delete piece</button>
+        </li>
+        <li class="piece-row">
+          <a href="#">New piece</a>
+          <p class="where">Not sent yet</p>
+          <p class="when">Dec 5</p>
+          <button class="btn-text" type="button">Delete piece</button>
+        </li>
+        <li class="piece-row">
+          <a href="#">Middle schoolers need more time outside…</a>
+          <p class="where">Feedback on Draft 4</p>
+          <p class="when">Dec 4</p>
+          <button class="btn-text" type="button">Delete piece</button>
+        </li>
+        <li class="piece-row">
+          <a href="#">Hawaii's islands were made by volcanoes…</a>
+          <p class="where">Feedback on Draft 1</p>
+          <p class="when">Nov 30</p>
+          <button class="btn-text" type="button">Delete piece</button>
+        </li>
+      </ul>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>The coach is an AI. It can get things wrong, so use what helps and ask your teacher if you're not sure.</p>
+        <p>Your writing is saved in this browser only. Anyone who uses this browser can see it, and clearing the browser's data deletes it.</p>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<!-- ================= Screen 2: a piece (the draft pipeline) ================= -->
+<section class="frame" id="piece-frame" aria-label="Screen 2: a piece while writing Draft 3">
+  <div class="frame-bar"><span class="frame-name">A piece, writing Draft 3</span><span class="frame-url">learnlift.vercel.app/pieces/0b6e2f9c-4d1a</span></div>
+  <div class="app frame-fold-wrap">
+    <div class="frame-fold" aria-hidden="true">About where a Chromebook window ends</div>
+    <header class="site-header">
+      <div class="wrap">
+        <div class="brand-lockup">
+          <a class="wordmark" href="#">LearnLift</a>
+          <span class="tagline">A coach for your writing</span>
+        </div>
+        <nav class="site-nav" aria-label="Main"><a href="#">Your writing</a></nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="title-row">
+        <h1 class="page-title">The day the river froze</h1>
+        <button class="btn-text" type="button">Rename</button>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Drafts">
+        <button type="button" role="tab" id="c-tab-3" aria-selected="true" aria-controls="c-panel-3" tabindex="0">
+          <span class="tab-name">Draft 3</span><span class="tab-sub">Writing now</span>
+        </button>
+        <button type="button" role="tab" id="c-tab-2" aria-selected="false" aria-controls="c-panel-2" tabindex="-1">
+          <span class="tab-name">Draft 2</span><span class="tab-sub">Dec 6, 2:14 PM</span>
+        </button>
+        <button type="button" role="tab" id="c-tab-1" aria-selected="false" aria-controls="c-panel-1" tabindex="-1">
+          <span class="tab-name">Draft 1</span><span class="tab-sub">Dec 6, 1:52 PM</span>
+        </button>
+      </div>
+
+      <!-- Draft 3: writing now -->
+      <section class="panel first" role="tabpanel" id="c-panel-3" aria-labelledby="c-tab-3">
+        <h2 class="sr-only">Draft 3</h2>
+        <div class="carry">
+          <div class="part--fix">
+            <p class="part-label">One thing to fix from Draft 2</p>
+            <p>The reader never finds out why you and Dev threw the rocks. There's a gap between walking down and throwing rocks, and without a reason there, the crack doesn't feel as risky as it was.</p>
+          </div>
+          <div class="part--next">
+            <p class="part-label">A next step from Draft 2</p>
+            <p>Add a sentence in that gap about what you or Dev wanted to find out.</p>
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="c-text">Your writing</label>
+          <textarea id="c-text" rows="8" data-counter="c-count" aria-describedby="c-count c-names">Last January the river behind my grandma's house froze all the way across. My cousin Dev and I walked down to look at it. Dev bet me the ice was thick enough to stand on, and I wanted to see if he was right. The air hurt my teeth, and the ice was white and gray with dark lines under it like veins. We threw rocks to see if they would break it but they just bounced. Then we heard a crack so loud it echoed off the hill, and we ran back up without looking back. I still think about how the river kept moving under all that ice.</textarea>
+          <p class="counter" id="c-count">473 characters left</p>
+          <p class="hint" id="c-names">Use first names only, and leave out addresses and phone numbers.</p>
+        </div>
+        <div class="send-row">
+          <fieldset class="grade">
+            <legend>Your grade</legend>
+            <div class="grade-options">
+              <label><input type="radio" name="c-grade" value="6"> 6th</label>
+              <label><input type="radio" name="c-grade" value="7" checked> 7th</label>
+              <label><input type="radio" name="c-grade" value="8"> 8th</label>
+            </div>
+          </fieldset>
+          <button class="btn btn-primary" type="button">Get feedback</button>
+        </div>
+        <p class="status-line" role="status"></p>
+      </section>
+
+      <!-- Draft 2 -->
+      <section class="panel" role="tabpanel" id="c-panel-2" aria-labelledby="c-tab-2" hidden>
+        <h2 class="sr-only">Draft 2</h2>
+        <div class="draft-meta">
+          <p>7th grade. Sent Dec 6 at 2:14 PM.</p>
+          <button class="btn-text" type="button">Delete draft</button>
+        </div>
+        <div>
+          <h3 class="field-label">Your writing</h3>
+          <p class="changes-key">Changes since Draft 1: added words are highlighted and underlined, and removed words are crossed out.</p>
+          <p class="writing-text">Last January the river behind my grandma's house froze all the way across. My cousin Dev and I walked down to look at it. <del><span class="sr-only">removed: </span>It was really cold</del><ins class="after-del"><span class="sr-only">added: </span>The air hurt my teeth,</ins> and the ice was white and gray <ins><span class="sr-only">added: </span>with dark lines under it like veins</ins>. We threw rocks to see if they would break it but they just bounced. Then we heard a <del><span class="sr-only">removed: </span>loud </del>crack <ins><span class="sr-only">added: </span>so loud it echoed off the hill, </ins>and we ran back up <del><span class="sr-only">removed: </span>the hill</del><ins class="after-del"><span class="sr-only">added: </span>without looking back</ins>. <del><span class="sr-only">removed: </span>It was a good day and </del>I <del><span class="sr-only">removed: </span>will remember it</del><ins class="after-del"><span class="sr-only">added: </span>still think about how the river kept moving under all that ice</ins>.</p>
+        </div>
+        <div class="feedback">
+          <div class="part part--working">
+            <h3 class="part-label">What's working</h3>
+            <ul class="strengths">
+              <li><q>The air hurt my teeth</q> makes the reader feel the cold instead of being told about it.</li>
+              <li><q>the river kept moving under all that ice</q> gives your ending something to picture, so it takes care of the fix from Draft 1.</li>
+            </ul>
+          </div>
+          <div class="part part--fix">
+            <h3 class="part-label">One thing to fix</h3>
+            <p>The reader never finds out why you and Dev threw the rocks. There's a gap between walking down and throwing rocks, and without a reason there, the crack doesn't feel as risky as it was.</p>
+          </div>
+          <div class="part part--next">
+            <h3 class="part-label">A next step</h3>
+            <p>Add a sentence in that gap about what you or Dev wanted to find out.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Draft 1 -->
+      <section class="panel" role="tabpanel" id="c-panel-1" aria-labelledby="c-tab-1" hidden>
+        <h2 class="sr-only">Draft 1</h2>
+        <div class="draft-meta">
+          <p>7th grade. Sent Dec 6 at 1:52 PM.</p>
+          <button class="btn-text" type="button">Delete draft</button>
+        </div>
+        <div>
+          <h3 class="field-label">Your writing</h3>
+          <p class="writing-text">Last January the river behind my grandma's house froze all the way across. My cousin Dev and I walked down to look at it. It was really cold and the ice was white and gray. We threw rocks to see if they would break it but they just bounced. Then we heard a loud crack and we ran back up the hill. It was a good day and I will remember it.</p>
+        </div>
+        <div class="feedback">
+          <div class="part part--working">
+            <h3 class="part-label">What's working</h3>
+            <ul class="strengths">
+              <li><q>We threw rocks to see if they would break it but they just bounced</q> shows how thick the ice was through what happened, instead of just saying it.</li>
+              <li><q>we heard a loud crack</q> changes the mood fast, so the reader feels the danger with you.</li>
+            </ul>
+          </div>
+          <div class="part part--fix">
+            <h3 class="part-label">One thing to fix</h3>
+            <p>Your last sentence, <q>It was a good day and I will remember it,</q> tells the reader the day mattered but doesn't show why. After the crack, the ending feels flat.</p>
+          </div>
+          <div class="part part--next">
+            <h3 class="part-label">A next step</h3>
+            <p>Think about what you still picture when you remember that river, and end with that.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>The coach is an AI. It can get things wrong, so use what helps and ask your teacher if you're not sure.</p>
+        <p>Your writing is saved in this browser only. Anyone who uses this browser can see it, and clearing the browser's data deletes it.</p>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<script>
+  // Screen 3 is a copy of screen 2 with the Draft 2 tab open. Copy it with fresh ids.
+  const original = document.getElementById("piece-frame");
+  const copy = original.cloneNode(true);
+  copy.id = "piece-frame-2";
+  copy.setAttribute("aria-label", "Screen 3: the same piece with the Draft 2 tab open");
+  copy.querySelector(".frame-name").textContent = "The same piece, Draft 2 tab";
+  const refAttrs = ["id", "for", "aria-controls", "aria-labelledby", "aria-describedby", "data-counter", "name"];
+  copy.querySelectorAll("*").forEach((el) => {
+    refAttrs.forEach((attr) => {
+      const value = el.getAttribute(attr);
+      if (value) el.setAttribute(attr, value.split(" ").map((v) => v.replace(/^c-/, "c3-")).join(" "));
+    });
+  });
+  original.after(copy);
+
+  // Tabs: click, arrow keys, Home and End (WAI-ARIA tabs pattern, automatic activation)
+  function selectTab(tablist, tab, focus) {
+    tablist.querySelectorAll('[role="tab"]').forEach((t) => {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    });
+    if (focus) tab.focus();
+  }
+  document.querySelectorAll('[role="tablist"]').forEach((tablist) => {
+    const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => selectTab(tablist, tab, false));
+      tab.addEventListener("keydown", (e) => {
+        const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        selectTab(tablist, tabs[(next + tabs.length) % tabs.length], true);
+      });
+    });
+  });
+  selectTab(copy.querySelector('[role="tablist"]'), copy.querySelector('[role="tab"][aria-controls="c3-panel-2"]'), false);
+
+  // Live counter: code points after turning \r\n into \n (spec W1, W2)
+  document.querySelectorAll("textarea[data-counter]").forEach((box) => {
+    const out = document.getElementById(box.dataset.counter);
+    const update = () => {
+      const left = 1000 - [...box.value.replace(/\r\n/g, "\n")].length;
+      out.textContent = left >= 0
+        ? `${left} ${left === 1 ? "character" : "characters"} left`
+        : `${-left} ${left === -1 ? "character" : "characters"} over the limit`;
+    };
+    box.addEventListener("input", update);
+    update();
+  });
+</script>
+</body>
+</html>
