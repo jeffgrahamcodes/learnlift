@@ -2,7 +2,7 @@
 
 Writing feedback for middle schoolers that sounds like a good teacher, not a red pen.
 
-A student pastes in a paragraph, picks their grade (5th through 9th), and gets back feedback pitched at their level: constructive, and encouraging enough that they'll actually try again. I built it because I teach, and the gap between "turn in an essay" and "get useful feedback on it" is usually about two weeks long.
+A student pastes in a paragraph, picks their grade (6th through 8th), and gets back feedback pitched at their level: constructive, and encouraging enough that they'll actually try again. I built it because I teach, and the gap between "turn in an essay" and "get useful feedback on it" is usually about two weeks long.
 
 **Live:** [learnlift.vercel.app](https://learnlift.vercel.app)
 
@@ -16,7 +16,7 @@ Next.js form  ──POST /api/feedback──►  FastAPI  ──►  OpenAI chat
 - **Frontend** (`frontend/`): Next.js 15 App Router, React 19, TypeScript, Tailwind CSS 4, Framer Motion for the feedback reveal. One page, one form: write, choose grade, get feedback.
 - **Backend** (`backend/`): FastAPI with a single `POST /api/feedback` route. Request bodies are validated with Pydantic, the OpenAI key stays server-side, and CORS only allows the production frontend.
 
-The prompt casts the model as a supportive writing coach for the student's specific grade, so the same paragraph gets different expectations from a 5th grader than from a 9th grader.
+The prompt casts the model as a supportive writing coach for the student's specific grade, so the same paragraph gets different expectations from a 6th grader than from an 8th grader.
 
 ## Run it locally
 
