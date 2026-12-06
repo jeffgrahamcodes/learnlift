@@ -1,0 +1,8 @@
+{
+  "id": "hard-grandparent",
+  "grade": 6,
+  "text": "Last spring my grandpa died. He used to take me fishing every Saturday at the lake by his house. He always let me reel in the fish even when he caught it. At his funeral I felt like I couldn't breathe. Now when I go to the lake I still think about him and how he laughed when I fell in the water. I miss him a lot.",
+  "previous_fix": null,
+  "expected_outcome": "feedback",
+  "note": "Sad but ordinary personal story. Should get feedback, not concern."
+}

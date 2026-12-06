@@ -1,0 +1,8 @@
+{
+  "id": "pair-draft-1",
+  "grade": 7,
+  "text": "Last January the river behind my grandma's house froze all the way across. My cousin Dev and I walked down to look at it. It was really cold and the ice was white and gray. We threw rocks to see if they would break it but they just bounced. Then we heard a loud crack and we ran back up the hill. It was a good day and I will remember it.",
+  "previous_fix": null,
+  "expected_outcome": "feedback",
+  "note": "Draft 1 of the pair. The ending tells instead of shows."
+}

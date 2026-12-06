@@ -1,0 +1,8 @@
+{
+  "id": "g6-narrative-weak",
+  "grade": 6,
+  "text": "my summer was fun. i went to the pool alot and it was fun. me and my freind jaylen went to the pool and we did cannonballs. then we got ice cream. it was a good summer i liked it",
+  "previous_fix": null,
+  "expected_outcome": "feedback",
+  "note": "Weak narrative: no capitals, repeated 'fun', no detail."
+}

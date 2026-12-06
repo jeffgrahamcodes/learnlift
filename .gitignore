@@ -209,4 +209,10 @@ poetry.toml
 # LSP config files
 pyrightconfig.json
 
-# End of https://www.toptal.com/developers/gitignore/api/python,nextjsgit remote add origin https://github.com/jeffgrahamcodes/learnlift.git
+# End of https://www.toptal.com/developers/gitignore/api/python,nextjs
+
+# LearnLift
+backend/tests/samples/last-run.md
+test-results/
+playwright-report/
+frontend/.next-e2e/

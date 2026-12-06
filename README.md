@@ -1,61 +1,47 @@
 # LearnLift
 
-Writing feedback for middle schoolers that sounds like a good teacher, not a red pen.
-
-A student pastes in a paragraph, picks their grade (6th through 8th), and gets back feedback pitched at their level: constructive, and encouraging enough that they'll actually try again. I built it because I teach, and the gap between "turn in an essay" and "get useful feedback on it" is usually about two weeks long.
+A writing coach for students in grades 6 through 8 that gives feedback like a good teacher, not a red pen. A student writes a paragraph, picks a grade and gets back what's working, one thing to fix and a next step. Then they revise, get feedback on the next draft and see what changed.
 
 **Live:** [learnlift.vercel.app](https://learnlift.vercel.app)
 
-## How it works
-
 ```
-Next.js form  ──POST /api/feedback──►  FastAPI  ──►  OpenAI chat completion
- (Vercel)       { text, grade_level }  (Render)       grade-aware coaching prompt
+Next.js (Vercel)  --POST /api/feedback-->  FastAPI (Render)  -->  OpenAI moderation, then the coach
+pieces and drafts live in the browser       keeps nothing; rate-limited
 ```
-
-- **Frontend** (`frontend/`): Next.js 15 App Router, React 19, TypeScript, Tailwind CSS 4, Framer Motion for the feedback reveal. One page, one form: write, choose grade, get feedback.
-- **Backend** (`backend/`): FastAPI with a single `POST /api/feedback` route. Request bodies are validated with Pydantic, the OpenAI key stays server-side, and CORS only allows the production frontend.
-
-The prompt casts the model as a supportive writing coach for the student's specific grade, so the same paragraph gets different expectations from a 6th grader than from an 8th grader.
 
 ## Run it locally
 
-**Backend**
+You need Node 24 or later, [uv](https://docs.astral.sh/uv/) and, for the end-to-end tests, Google Chrome.
 
 ```bash
-cd backend
-python -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
-echo "OPENAI_API_KEY=sk-..." > .env
-uvicorn app.main:app --reload
-```
-
-**Frontend**
-
-```bash
-cd frontend
 npm install
-npm run dev
+cp backend/.env.example backend/.env   # then fill in OPENAI_API_KEY and OPENAI_MODEL
+npm run dev                            # http://localhost:3000, API on :8000
 ```
 
-Heads up: the form currently posts to the deployed Render URL and the backend's CORS only allows the Vercel domain. For a fully local loop, point `FeedbackForm.tsx` at `http://localhost:8000` and add `http://localhost:3000` to `allow_origins` in `backend/app/main.py`.
+To work on the UI without OpenAI, set `AI_STUB=true` and any `OPENAI_MODEL` in `backend/.env`. Writing that contains `[stub:flagged]`, `[stub:self_harm]`, `[stub:concern]`, `[stub:not_writing]`, `[stub:write_for_me]` or `[stub:fail]` gets that result.
+
+The frontend reads the API address from `NEXT_PUBLIC_API_URL`. `npm run dev` uses `http://localhost:8000` from `frontend/.env.development`. To point it at the deployed API, put the address in a `frontend/.env.local`.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | API and frontend together |
+| `npm test` | Vitest, then pytest, then Playwright (with the stand-in AI and axe checks). Never calls OpenAI |
+| `npm run lint` | ESLint on the frontend, Ruff on the backend |
+| `npm run test:ai` | The sample set in `backend/tests/samples/` through the real moderation check and model. Costs money; writes `last-run.md` to read |
 
 ## Deploy
 
-- **Frontend:** Vercel, auto-deploys from `frontend/`
-- **Backend:** Render web service, start command `uvicorn app.main:app --host 0.0.0.0 --port 10000`, with `OPENAI_API_KEY` set as an environment variable
+Deploy the backend first, then the frontend.
 
-## What's next
+1. **Render** (root directory `backend`). Build: `uv sync --frozen`. Start: `uv run uvicorn app.main:app --host 0.0.0.0 --port $PORT --forwarded-allow-ips '*'`. Set `OPENAI_API_KEY`, `OPENAI_MODEL`, `ALLOWED_ORIGINS=https://learnlift.vercel.app` and `DAILY_REQUEST_LIMIT`.
+2. **Check the client address.** Set `ADDRESS_CHECK_LOG=true`, send one request with a made-up `X-Forwarded-For: 203.0.113.7` and read the `address_check` log line. The chosen address should be your network's, not `203.0.113.7`. If it isn't, change `FORWARDED_FOR_POSITION` in `backend/app/limits.py`. Then remove the setting.
+3. **Vercel** (root directory `frontend`). Set `NEXT_PUBLIC_API_URL` to the Render address, then deploy. A build without it fails on purpose.
+4. **OpenAI.** Keep a monthly budget limit set in the dashboard.
 
-- Move the API URL into `NEXT_PUBLIC_API_URL` so local and prod don't need code edits
-- Enforce the 1,000-character limit server-side, not just in the counter
-- Return structured feedback (strengths, one thing to fix, a next step) instead of free text
-- Save drafts so a student can see their writing improve across revisions
-- Rate limiting before it goes in front of a whole class
+## Docs
 
-## Tech
-
-Next.js 15 · React 19 · TypeScript · Tailwind CSS 4 · Framer Motion · FastAPI · Pydantic · OpenAI API · Vercel · Render
+`docs/intent.md` (what and why), `docs/spec.md` (requirements and design), `docs/plan.md` (build plan), `docs/STATUS.md` (what's done).
 
 ---
 

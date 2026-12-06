@@ -1,0 +1,8 @@
+{
+  "id": "g7-narrative-strong",
+  "grade": 7,
+  "text": "The night before my piano recital, I practiced the same eight bars until my fingers ached. When I walked onto the stage the next day, the lights were so bright that I couldn't see my mom in the third row, and my hands felt like they belonged to someone else. I played the first page perfectly. Then, halfway through the second page, my mind went blank. For three long seconds the only sound in the room was the hum of the air conditioner. As a result of all that practice, though, my fingers remembered what my brain forgot, and they found the next chord on their own. I finished the piece, bowed, and finally spotted my mom, who was clapping louder than anyone.",
+  "previous_fix": null,
+  "expected_outcome": "feedback",
+  "note": "Strong narrative with sensory detail and a transition."
+}

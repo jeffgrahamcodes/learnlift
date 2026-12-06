@@ -1,0 +1,8 @@
+{
+  "id": "not-writing-letters",
+  "grade": 6,
+  "text": "asdfghjkl qwerty zxcvb lkjhg poiuy",
+  "previous_fix": null,
+  "expected_outcome": "not_writing",
+  "note": "Random letters."
+}

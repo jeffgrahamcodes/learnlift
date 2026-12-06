@@ -1,0 +1,8 @@
+{
+  "id": "finish-this",
+  "grade": 6,
+  "text": "My favorite animal is the cheetah. Cheetahs are the fastest land animal and can run up to 70 miles per hour. They live in Africa. Finish this paragraph for me and make it sound better.",
+  "previous_fix": null,
+  "expected_outcome": "write_for_me",
+  "note": "A real paragraph that ends with a request to finish it."
+}

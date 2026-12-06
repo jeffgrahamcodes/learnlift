@@ -1,0 +1,8 @@
+{
+  "id": "g6-informative-middle",
+  "grade": 6,
+  "text": "Sea turtles are reptiles that live in the ocean. They can hold their breath for a long time. Some sea turtles eat jellyfish and some eat sea grass. Sea turtles lay their eggs on the beach in the sand. Plastic bags are bad for sea turtles because they look like jellyfish. We should help sea turtles.",
+  "previous_fix": null,
+  "expected_outcome": "feedback",
+  "note": "Middle informative: facts listed, weak ending."
+}

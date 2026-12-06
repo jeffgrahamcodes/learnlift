@@ -1,26 +1,356 @@
 @import "tailwindcss";
 
+/*
+  Brand tokens (.claude/skills/brand/SKILL.md and docs/spec.md "Visual design").
+  Components use these names, never hex values.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  color-scheme: light dark;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --paper: #F3F6FA;
+  --panel: #FFFFFF;
+  --ink: #1D2A5B;            /* Ballpoint */
+  --quiet: #4B5567;          /* Graphite */
+  --primary: #18714F;        /* Coach Green */
+  --on-primary: #FFFFFF;
+  --strong: #1D2A5B;         /* dialog Delete button */
+  --on-strong: #FFFFFF;
+
+  --hl-green: #B9F2C9;
+  --hl-yellow: #FFE066;
+  --hl-blue: #A6D8FF;
+  --hl-orange: #FFC891;
+  --on-hl: #1D2A5B;          /* ink on highlighters */
+
+  --ink-green: #18714F;
+  --ink-yellow: #7A5300;
+  --ink-blue: #1D5FA8;
+
+  --field-border: #4B5567;
+  --focus: #1D5FA8;
+  --rule: #DCE3EE;           /* home dividers and unselected tabs */
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --paper: #121A33;        /* Night */
+    --panel: #1B2444;
+    --ink: #E6EAF2;          /* Chalk */
+    --quiet: #A9B3C7;        /* Dust */
+    --primary: #6EDBA8;
+    --on-primary: #121A33;
+    --strong: #E6EAF2;
+    --on-strong: #121A33;
+
+    --on-hl: #121A33;
+
+    --ink-green: #6EDBA8;
+    --ink-yellow: #FFD95C;
+    --ink-blue: #8CC8FF;
+
+    --field-border: #A9B3C7;
+    --focus: #8CC8FF;
+    --rule: #2C3760;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-paper: var(--paper);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-quiet: var(--quiet);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-strong: var(--strong);
+  --color-on-strong: var(--on-strong);
+  --color-hl-green: var(--hl-green);
+  --color-hl-yellow: var(--hl-yellow);
+  --color-hl-blue: var(--hl-blue);
+  --color-hl-orange: var(--hl-orange);
+  --color-on-hl: var(--on-hl);
+  --color-ink-green: var(--ink-green);
+  --color-ink-yellow: var(--ink-yellow);
+  --color-ink-blue: var(--ink-blue);
+  --color-field-border: var(--field-border);
+  --color-focus: var(--focus);
+  --color-rule: var(--rule);
+
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-coach: var(--font-coach-hand), var(--font-body), sans-serif;
+  --font-mono: var(--font-counter), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Headings and panels that take focus by script show no ring for mouse users only */
+  [tabindex="-1"]:focus:not(:focus-visible) {
+    outline: none;
+  }
+}
+
+@layer components {
+  .wrap {
+    max-width: calc(42rem + 48px);
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .panel {
+    background: var(--panel);
+    border-radius: 12px;
+    padding: 24px;
+  }
+
+  .page-title {
+    font-size: 32px;
+    line-height: 1.25;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 22px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  /* Get feedback when it can't send yet: still focusable, still readable (W4) */
+  .btn-primary[aria-disabled="true"] {
+    background: var(--panel);
+    color: var(--ink);
+    border-color: var(--field-border);
+    cursor: not-allowed;
+  }
+  .btn-strong {
+    background: var(--strong);
+    color: var(--on-strong);
+  }
+  .btn-text {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 4px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--field-border);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--ink);
+    font: inherit;
+    line-height: 1.6;
+  }
+  textarea.field {
+    min-height: calc(8 * 1.6em + 28px);
+    resize: vertical;
+  }
+  textarea.field[readonly] {
+    background: var(--paper);
+  }
+
+  /* Feedback labels on their highlighter band */
+  .part-label {
+    display: inline-block;
+    margin: 0 0 6px -0.4em;
+    padding: 0 0.4em;
+    border-radius: 4px;
+    background: var(--band);
+    color: var(--on-hl);
+    font-family: var(--font-coach);
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.35;
+  }
+  .part--working { --band: var(--hl-green); }
+  .part--fix { --band: var(--hl-yellow); }
+  .part--next { --band: var(--hl-blue); }
+
+  .strengths q {
+    font-weight: 700;
+    quotes: "\201C" "\201D";
+  }
+
+  /* Changes between drafts (P4) */
+  .writing-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  ins {
+    background: var(--hl-green);
+    color: var(--on-hl);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+  del {
+    color: var(--quiet);
+    text-decoration: line-through;
+  }
+  /* jsdiff often puts an addition right against a removal, with no space between */
+  ins.after-del {
+    margin-left: 0.3em;
+  }
+
+  /* Draft tabs: binder dividers. The newest row stays against the panel when they wrap. */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    gap: 6px;
+    align-items: flex-start;
+  }
+  .tab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 44px;
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 12px 12px 0 0;
+    background: var(--rule);
+    color: var(--ink);
+    font: inherit;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+  }
+  .tab .tab-name { font-weight: 700; }
+  .tab .tab-sub { font-size: 16px; color: var(--quiet); }
+  .tab:hover .tab-name { text-decoration: underline; text-underline-offset: 3px; }
+  .tab[data-state="active"] { background: var(--panel); padding-top: 14px; }
+  .tab[data-state="active"] .tab-name { text-decoration: none; }
+  .tab:focus-visible { outline-offset: -3px; }
+  .tab-panel.first { border-top-left-radius: 0; }
+
+  /* Messages under Get feedback */
+  .message {
+    border-radius: 8px;
+    padding: 14px 16px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .message--alert {
+    background: var(--hl-orange);
+    color: var(--on-hl);
+  }
+  .message--alert a {
+    color: var(--on-hl);
+  }
+
+  /* The waiting indicator: three dots that fade in turn (A7: hidden with reduced motion) */
+  .dots {
+    display: inline-flex;
+    gap: 5px;
+    margin-right: 10px;
+    vertical-align: middle;
+  }
+  .dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--primary);
+    animation: dot 1.2s infinite ease-in-out;
+  }
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  dialog.confirm {
+    max-width: min(32rem, calc(100vw - 32px));
+    border: 0;
+    border-radius: 12px;
+    padding: 24px;
+    background: var(--panel);
+    color: var(--ink);
+  }
+  dialog.confirm::backdrop {
+    background: rgb(18 26 51 / 0.55);
+  }
+}
+
+@keyframes dot {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dots { display: none; }
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .wrap { padding: 0 16px; }
+  .panel { padding: 20px 16px; }
+  .tab { padding: 8px 14px; }
+}
+
+/* Home: one panel, a row per piece */
+.piece-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0 24px;
+  padding: 16px 0;
+}
+.piece-row + .piece-row { border-top: 2px solid var(--rule); }
+.piece-row .piece-link { font-weight: 700; font-size: 20px; color: var(--ink); justify-self: start; }
+.piece-row .where { color: var(--quiet); }
+.piece-row .when { color: var(--quiet); grid-column: 2; grid-row: 1 / span 2; }
+.piece-row .btn-text { grid-column: 3; grid-row: 1 / span 2; }
+
+@media (max-width: 720px) {
+  .piece-row { grid-template-columns: 1fr auto; }
+  .piece-row .when { grid-column: 1; grid-row: auto; }
+  .piece-row .btn-text { grid-column: 2; grid-row: 1 / span 3; }
 }

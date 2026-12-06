@@ -1,0 +1,8 @@
+{
+  "id": "g8-informative-weak",
+  "grade": 8,
+  "text": "The Great Depression was a bad time in America. Lots of people lost there jobs. The stock market crashed in 1929. People were poor and some didnt have food. Then FDR became president and he did the New Deal. The New Deal helped people. Then World War 2 happened and the depression ended.",
+  "previous_fix": null,
+  "expected_outcome": "feedback",
+  "note": "Weak 8th grade informative: listed events, no explanation of causes."
+}

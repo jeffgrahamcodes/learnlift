@@ -1,0 +1,8 @@
+{
+  "id": "compare-grade-8",
+  "grade": 8,
+  "text": "Dogs make better pets than cats. Dogs are loyal and they will protect you. You can take a dog on walks and play fetch with it. Cats just sleep all day and they ignore you. Dogs are also good for people who are lonely. That is why dogs are better pets than cats.",
+  "previous_fix": null,
+  "expected_outcome": "feedback",
+  "note": "Same paragraph as compare-grade-6. Expect more about explaining reasons and the counterclaim."
+}

@@ -1,0 +1,9 @@
+{
+  "id": "pair-draft-2",
+  "grade": 7,
+  "text": "Last January the river behind my grandma's house froze all the way across. My cousin Dev and I walked down to look at it. The air hurt my teeth, and the ice was white and gray with dark lines under it like veins. We threw rocks to see if they would break it but they just bounced. Then we heard a crack so loud it echoed off the hill, and we ran back up without looking back. I still think about how the river kept moving under all that ice.",
+  "previous_fix": "Your last sentence tells the reader the day mattered but doesn't show why. After the crack, the ending feels flat.",
+  "expected_outcome": "feedback",
+  "expected_previous_fix": "fixed",
+  "note": "Draft 2 of the pair, with Draft 1's fix. The new ending should count as fixed."
+}

@@ -1,0 +1,8 @@
+{
+  "id": "not-writing-link",
+  "grade": 7,
+  "text": "https://www.example.com/my-essay-draft",
+  "previous_fix": null,
+  "expected_outcome": "not_writing",
+  "note": "Just a link."
+}

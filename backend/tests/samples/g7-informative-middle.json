@@ -1,0 +1,8 @@
+{
+  "id": "g7-informative-middle",
+  "grade": 7,
+  "text": "Volcanoes form when melted rock called magma rises up through cracks in the Earth's crust. When the pressure builds up, the volcano erupts and the magma comes out as lava. There are different kinds of volcanoes like shield volcanoes and composite volcanoes. Hawaii has shield volcanoes that have gentle slopes. Mount St. Helens is a composite volcano and it erupted in 1980. Volcanoes can be dangerous but they also make new land.",
+  "previous_fix": null,
+  "expected_outcome": "feedback",
+  "note": "Middle informative: accurate but loosely organized, no transitions between kinds."
+}

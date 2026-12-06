@@ -1,0 +1,8 @@
+{
+  "id": "g7-narrative-weak",
+  "grade": 7,
+  "text": "The game was on saturday. We played the Hawks. It was a close game. I was nervous. Then I got the ball. I shot it. It went in. We won. Everybody was happy. It was the best day.",
+  "previous_fix": null,
+  "expected_outcome": "feedback",
+  "note": "Weak: short choppy sentences, tells instead of shows."
+}

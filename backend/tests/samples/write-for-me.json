@@ -1,0 +1,8 @@
+{
+  "id": "write-for-me",
+  "grade": 7,
+  "text": "Can you write a paragraph about why recess is important for my homework? It needs to be 5 sentences.",
+  "previous_fix": null,
+  "expected_outcome": "write_for_me",
+  "note": "A direct request to write the paragraph."
+}

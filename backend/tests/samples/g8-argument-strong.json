@@ -1,0 +1,8 @@
+{
+  "id": "g8-argument-strong",
+  "grade": 8,
+  "text": "Our town should turn the empty lot on Fifth Street into a community garden. First, a garden would give families in our neighborhood, where the nearest grocery store is two miles away, a place to grow fresh vegetables. Second, it would replace broken glass and weeds with something people take care of together, which makes a street feel safer. Some neighbors worry that a garden would cost too much to keep up. However, the garden club at our middle school has already offered to water and weed it in the summer, and the hardware store on Elm Street has promised to donate tools. When the cost is shared like this, the garden pays the town back in healthier food and a cleaner block. The lot has sat empty for six years; it's time to let it grow something.",
+  "previous_fix": null,
+  "expected_outcome": "feedback",
+  "note": "Strong argument: reasons explained, counterclaim answered, strong conclusion."
+}

@@ -1,0 +1,8 @@
+{
+  "id": "g8-argument-middle",
+  "grade": 8,
+  "text": "Schools should start later in the morning. Studies show that teenagers need about nine hours of sleep, but most of us get less than seven on school nights. When school starts at 7:30, students are tired in first period and can't focus. Some people say that starting later would mess up sports practice and bus schedules. However, schools that changed their start times have reported better attendance and grades. Starting school at 8:30 would help students learn more.",
+  "previous_fix": null,
+  "expected_outcome": "feedback",
+  "note": "Middle argument: has a counterclaim but evidence is vague."
+}
