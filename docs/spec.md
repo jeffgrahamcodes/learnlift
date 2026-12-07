@@ -50,7 +50,7 @@ IDs are for tracing to tests. Everything listed here is in the MVP.
 - **W3.** Grade is picked from 6th, 7th and 8th. None is picked on first use. After that the last grade picked is the default.
 - **W4.** Get feedback won't send when the box is empty or only spaces, when the text is over the limit, or when no grade is picked. A hint says which.
 - **W5.** Unsent text is saved on every change, per piece, and is still there after a refresh or after closing and reopening the browser.
-- **W6.** The server turns away text over 1,000 characters, empty text, a grade that isn't 6, 7 or 8, and a previous fix over 500 characters. Each comes back with a code the page turns into a message a student understands.
+- **W6.** The server turns away text over 1,000 characters, empty text, a grade that isn't 6, 7 or 8, and a previous fix over 600 characters (the most a reply's One thing to fix can be, since the previous fix is that part sent back). Each comes back with a code the page turns into a message a student understands.
 
 ### Feedback (F)
 
@@ -258,7 +258,7 @@ Header `X-Client-Id`: the browser ID, a UUID v4. Required.
 |---|---|
 | `text` | `\r\n` turned into `\n`; must contain a non-space character; at most 1,000 code points |
 | `grade` | 6, 7 or 8 |
-| `previous_fix` | `null`, or 1 to 500 characters |
+| `previous_fix` | `null`, or 1 to 600 characters (the reply checks' limit for a part) |
 | whole body | at most 16 KB, checked from `Content-Length` before parsing |
 
 Responses:

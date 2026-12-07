@@ -4,9 +4,21 @@ import json
 
 import pytest
 
+from app import coach
+from app.schemas import CoachReply, Strength
 from tests.conftest import new_id, post_feedback
 
 MARKER = "ZEBRA-MARKER-7731"
+
+
+def reply_with_fix(fix: str) -> CoachReply:
+    return CoachReply(
+        kind="feedback",
+        whats_working=[Strength(quote="Some writing", why="It says what the paragraph is about.")],
+        one_thing_to_fix=fix,
+        next_step="Add one detail.",
+        previous_fix="none",
+    )
 
 
 def code(response) -> str:
@@ -60,10 +72,18 @@ async def test_good_grades(client, grade):
 
 
 async def test_previous_fix_length(client):
-    assert (await post_feedback(client, previous_fix="f" * 500)).status_code == 200
-    response = await post_feedback(client, previous_fix="f" * 501)
+    assert (await post_feedback(client, previous_fix="f" * 600)).status_code == 200
+    response = await post_feedback(client, previous_fix="f" * 601)
     assert response.status_code == 422
     assert code(response) == "too_long"
+
+
+async def test_the_longest_fix_the_coach_can_give_comes_back(client):
+    # The previous fix is the last reply's One thing to fix. If the reply checks allow a
+    # longer fix than the request does, that piece can't get feedback on any later draft.
+    fix = "f" * coach.MAX_PART
+    assert coach.check_reply(reply_with_fix(fix), "Some writing here.", None) == []
+    assert (await post_feedback(client, previous_fix=fix)).status_code == 200
 
 
 @pytest.mark.parametrize("previous_fix", ["", "   "])

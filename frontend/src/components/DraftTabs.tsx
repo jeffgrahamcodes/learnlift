@@ -4,7 +4,7 @@ import * as Tabs from '@radix-ui/react-tabs';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import DraftCard from '@/components/DraftCard';
-import WritingPanel from '@/components/WritingPanel';
+import WritingPanel, { useFeedbackRequest } from '@/components/WritingPanel';
 import { copy } from '@/lib/copy';
 import { deleteDraft, isBoxOpen, startRevision, type Draft, type Piece } from '@/lib/storage';
 
@@ -108,8 +108,12 @@ export default function DraftTabs({
     }
   }
 
+  // Held here, not in the panel: the panel moves out of the tabs, and remounts, when the
+  // last draft is deleted, and a request in flight must survive that
+  const request = useFeedbackRequest(feedbackArrived);
+
   const writingPanel = (
-    <WritingPanel piece={piece} onCreate={onCreate} onFeedback={feedbackArrived} boxRef={boxRef} />
+    <WritingPanel piece={piece} onCreate={onCreate} request={request} boxRef={boxRef} />
   );
 
   return (

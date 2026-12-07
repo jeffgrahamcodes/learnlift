@@ -11,7 +11,11 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
 from pydantic_core import PydanticCustomError
 
 MAX_TEXT = 1000
-MAX_PREVIOUS_FIX = 500
+# Each part of a coach reply (checked in app/coach.py)
+MAX_PART = 600
+# The previous fix is the last reply's One thing to fix sent back, so it takes the same
+# limit. A lower one would turn away every later draft of a piece whose fix was longer.
+MAX_PREVIOUS_FIX = MAX_PART
 
 Grade = Literal[6, 7, 8]
 PreviousFixStatus = Literal["fixed", "partly", "not_yet"]

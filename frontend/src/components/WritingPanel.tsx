@@ -27,17 +27,67 @@ type Zone = 'roomy' | 'near' | 'full' | 'over';
 const zoneOf = (left: number): Zone =>
   left > 100 ? 'roomy' : left > 0 ? 'near' : left === 0 ? 'full' : 'over';
 
+export interface FeedbackRequest {
+  waiting: boolean;
+  slow: boolean;
+  message: MessageCode | null;
+  send: (piece: Piece, text: string, grade: Grade) => Promise<void>;
+}
+
+/** A feedback request: waiting, the slow notice, the message and the guard against a second
+ *  request (E2, E4). It lives in whatever holds the writing panel, not in the panel, because
+ *  the panel remounts when a piece's last draft is deleted, and a request still in flight
+ *  must keep blocking another. */
+export function useFeedbackRequest(onFeedback: (draft: Draft) => void): FeedbackRequest {
+  const [waiting, setWaiting] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [message, setMessage] = useState<MessageCode | null>(null);
+  const inFlight = useRef(false);
+
+  async function send(piece: Piece, text: string, grade: Grade) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setWaiting(true);
+    setSlow(false);
+    setMessage(null);
+    const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
+    const sent = { text, grade, requestedAt: new Date().toISOString() };
+    try {
+      const result = await getFeedback({
+        text: sent.text,
+        grade: sent.grade,
+        previousFix: previousFix(piece),
+        clientId: getStore().clientId,
+      });
+      if (result.outcome === 'feedback') {
+        if (!getStore().pieces.some((p) => p.id === piece.id)) return; // deleted meanwhile
+        const draft = addDraft(piece.id, { ...sent, feedback: result.feedback });
+        onFeedback(draft);
+      } else {
+        setMessage(result.outcome);
+      }
+    } finally {
+      clearTimeout(timer);
+      inFlight.current = false;
+      setWaiting(false);
+      setSlow(false);
+    }
+  }
+
+  return { waiting, slow, message, send };
+}
+
 /** The box, counter, grade and Get feedback (W1 to W5, E2, E4, P5). `piece` is null on a
  *  first visit until the first keystroke, which calls onCreate to save the piece. */
 export default function WritingPanel({
   piece,
   onCreate,
-  onFeedback,
+  request,
   boxRef,
 }: {
   piece: Piece | null;
   onCreate?: (text: string) => string;
-  onFeedback: (draft: Draft) => void;
+  request: FeedbackRequest;
   boxRef?: Ref<HTMLTextAreaElement>;
 }) {
   const ids = useId();
@@ -50,10 +100,7 @@ export default function WritingPanel({
   const [announcement, setAnnouncement] = useState('');
   const zone = useRef<Zone>(zoneOf(left));
 
-  const [waiting, setWaiting] = useState(false);
-  const [slow, setSlow] = useState(false);
-  const inFlight = useRef(false);
-  const [message, setMessage] = useState<MessageCode | null>(null);
+  const { waiting, slow, message } = request;
   const messageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -90,34 +137,9 @@ export default function WritingPanel({
     else setLastGrade(value);
   }
 
-  async function send() {
-    if (inFlight.current || blocked || !piece || grade === null) return;
-    inFlight.current = true;
-    setWaiting(true);
-    setSlow(false);
-    setMessage(null);
-    const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
-    const sent = { text, grade, requestedAt: new Date().toISOString() };
-    try {
-      const result = await getFeedback({
-        text: sent.text,
-        grade: sent.grade,
-        previousFix: previousFix(piece),
-        clientId: getStore().clientId,
-      });
-      if (result.outcome === 'feedback') {
-        if (!getStore().pieces.some((p) => p.id === piece.id)) return; // deleted meanwhile
-        const draft = addDraft(piece.id, { ...sent, feedback: result.feedback });
-        onFeedback(draft);
-      } else {
-        setMessage(result.outcome);
-      }
-    } finally {
-      clearTimeout(timer);
-      inFlight.current = false;
-      setWaiting(false);
-      setSlow(false);
-    }
+  function send() {
+    if (blocked || !piece || grade === null) return;
+    void request.send(piece, text, grade);
   }
 
   const last = piece ? latestDraft(piece) : null;

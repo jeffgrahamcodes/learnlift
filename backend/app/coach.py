@@ -10,12 +10,11 @@ from pathlib import Path
 
 from openai import AsyncOpenAI
 
-from app.schemas import CoachReply
+from app.schemas import MAX_PART, CoachReply
 
 PROMPT = (Path(__file__).parent / "prompts" / "coach.md").read_text(encoding="utf-8")
 GRADE_NAMES = {6: "6th", 7: "7th", 8: "8th"}
 
-MAX_PART = 600
 # Per OpenAI call, with one SDK retry (spec "Request flow")
 CLIENT_TIMEOUT_SECONDS = 20
 MAX_QUOTE_WORDS = 20

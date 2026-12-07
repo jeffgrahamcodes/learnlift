@@ -1,7 +1,7 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getFeedback } from '@/lib/api';
+import { getFeedback, type Outcome } from '@/lib/api';
 import { _resetForTests, createPiece, getStore, setGrade, startRevision } from '@/lib/storage';
 import { LiveTabs, addSentDraft, feedbackOutcome } from '@/test/harness';
 
@@ -125,6 +125,29 @@ describe('DraftTabs', () => {
     expect(screen.queryByRole('tablist')).toBeNull();
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
     expect(screen.getByLabelText('Your writing')).toHaveValue('');
+  });
+
+  it('a request in flight still blocks a second one after the last draft is deleted (E2)', async () => {
+    // With no drafts left the box moves out of the tabs, so this checks the waiting state
+    // survives the move
+    const user = userEvent.setup();
+    let answer!: (outcome: Outcome) => void;
+    mockedGetFeedback.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const id = pieceWith(1, true);
+    await user.click(screen.getByRole('button', { name: 'Get feedback' }));
+    await user.click(screen.getByRole('tab', { name: /Draft 1/ }));
+    await deleteSelected(user);
+
+    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(screen.getByLabelText('Your writing')).toHaveAttribute('readonly');
+    const button = screen.getByRole('button', { name: 'Getting feedback…' });
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    await user.click(button);
+    expect(mockedGetFeedback).toHaveBeenCalledTimes(1);
+
+    await act(async () => answer(feedbackOutcome(2)));
+    expect(tabNames()).toEqual(['Draft 2']);
+    expect(piece(id).drafts).toHaveLength(1);
   });
 
   it('Keep it leaves the draft', async () => {

@@ -1,15 +1,16 @@
 // Renders components the way the pages do: the piece comes from the live store.
 import { useRef } from 'react';
 import DraftTabs from '@/components/DraftTabs';
-import WritingPanel from '@/components/WritingPanel';
+import WritingPanel, { useFeedbackRequest } from '@/components/WritingPanel';
 import type { Outcome } from '@/lib/api';
 import { addDraft, useStore, type Draft, type Feedback, type Grade } from '@/lib/storage';
 
 export function LivePanel({ pieceId, onFeedback }: { pieceId: string; onFeedback: (d: Draft) => void }) {
   const store = useStore();
+  const request = useFeedbackRequest(onFeedback);
   const piece = store?.pieces.find((p) => p.id === pieceId) ?? null;
   if (!piece) return null;
-  return <WritingPanel piece={piece} onFeedback={onFeedback} />;
+  return <WritingPanel piece={piece} request={request} />;
 }
 
 export function LiveTabs({ pieceId }: { pieceId: string }) {

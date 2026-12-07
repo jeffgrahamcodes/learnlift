@@ -229,7 +229,7 @@ Done when: the walk-through passes with a clean console, and concerns 1 and 2 ar
 - An emoji counts as one; `\r\n` counts as one.
 - Empty and whitespace-only text gets `empty`.
 - Grades 5, 9 and "7th", and a missing grade, get `invalid`.
-- A 500-character previous fix is accepted; 501 gets `too_long`; an empty string is rejected.
+- A 600-character previous fix is accepted (the longest One thing to fix the reply checks allow); 601 gets `too_long`; an empty string is rejected.
 - A missing or malformed `X-Client-Id`, and bad JSON, get `invalid`.
 - A body over 16 KB gets 413 `too_long`; a POST with no `Content-Length` is rejected **(added)**.
 - No error body contains the input.
