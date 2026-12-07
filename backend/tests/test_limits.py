@@ -107,13 +107,18 @@ async def test_slow_down_does_not_use_up_the_global_ceiling(make_app, clock):
     assert_code(await post_feedback(last, client_id=new_id()), 429, "daily_limit")
 
 
+# What Render's proxies add after the student's network: two of its own hops, the
+# rightmost private (seen with the address check on the live service)
+RENDER_HOPS = "192.0.2.10, 10.30.66.5"
+
+
 async def test_made_up_leftmost_forwarded_for_entry_does_not_change_the_key(client, clock):
-    # Render adds the student's real network on the right (FORWARDED_FOR_POSITION = 1)
+    # The student's network is third from the right (FORWARDED_FOR_POSITION = 3)
     for i in range(60):
-        spoofed = {"X-Forwarded-For": f"203.0.113.{i}, 198.51.100.77"}
+        spoofed = {"X-Forwarded-For": f"203.0.113.{i}, 198.51.100.77, {RENDER_HOPS}"}
         response = await post_feedback(client, client_id=new_id(), headers=spoofed)
         assert response.status_code == 200
-    spoofed = {"X-Forwarded-For": "203.0.113.250, 198.51.100.77"}
+    spoofed = {"X-Forwarded-For": f"203.0.113.250, 198.51.100.77, {RENDER_HOPS}"}
     response = await post_feedback(client, client_id=new_id(), headers=spoofed)
     assert_code(response, 429, "slow_down")
 
@@ -126,14 +131,16 @@ class FakeRequest:
         self.client = type("Client", (), {"host": host})()
 
 
-def test_network_address_reads_from_the_right():
-    request = FakeRequest([("x-forwarded-for", "203.0.113.7, 198.51.100.20")])
+@pytest.mark.parametrize("made_up", ["", "203.0.113.7, ", "203.0.113.7, 203.0.113.8, "])
+def test_network_address_is_third_from_the_right(made_up):
+    # However many entries the client makes up, and never Render's own hops
+    request = FakeRequest([("x-forwarded-for", f"{made_up}198.51.100.20, {RENDER_HOPS}")])
     assert network_address(request) == "198.51.100.20"
 
 
 def test_network_address_joins_repeated_headers():
     request = FakeRequest(
-        [("x-forwarded-for", "203.0.113.7"), ("x-forwarded-for", "198.51.100.20")]
+        [("x-forwarded-for", "203.0.113.7, 198.51.100.20"), ("x-forwarded-for", RENDER_HOPS)]
     )
     assert network_address(request) == "198.51.100.20"
 

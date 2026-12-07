@@ -27,9 +27,12 @@ BROWSER_LIMIT = "6/minute;40/hour"
 NETWORK_MINUTE_LIMIT = "60/minute"
 
 # Which X-Forwarded-For entry is the student's network, counted from the right. Render's
-# proxy adds the rightmost entry; anything to its left came from the client and can be made
-# up (concern 5). Confirm with the address check on deploy and change this if needed.
-FORWARDED_FOR_POSITION = 1
+# proxies add three entries: the address its edge got the request from (the student's
+# network), then two of Render's own hops, the rightmost a private address like 10.30.66.5.
+# Anything to the left came from the client and can be made up (concern 5). Found with
+# the address check on the live service on 2026-12-07: one made-up entry arrived as four.
+# If Render changes its proxies, run the check again (README, "Deploy").
+FORWARDED_FOR_POSITION = 3
 
 
 def network_daily_limit(settings: Settings) -> str:
